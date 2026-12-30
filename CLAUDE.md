@@ -78,9 +78,13 @@ screenshots have been looked at.
   In the web app, code also throws an `Error` with a specific message and the
   `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
   then shows a message in the user's language with a "Try again" button. It may
-  choose the message by the error, but never shows the error's own text. Not
-  decided yet for iOS: its first plan that adds a boundary decides; see the
-  `error-handling` skill.
+  choose the message by the error, but never shows the error's own text. In the
+  iOS app, code throws an enum case that names the failure and keeps the underlying
+  error: `PharmacyFileError` (`unreachable`, `badStatus`, `unreadable`) and
+  `LocationError` (`refused`, `notFound`). Code that wraps an error may catch it to
+  rethrow; otherwise `ios/Phainder/Loader.swift` is the only place that catches them.
+  The screen chooses a message by the error, in the user's language and with "Try
+  again", and never shows the error's own text.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
   and one at the finish, which names the server that was used. It also writes
@@ -88,8 +92,9 @@ screenshots have been looked at.
   `data/src/checkAge.ts` doesn't log: it writes one GitHub annotation to stdout.
   The web app has no log server: `useLoaded.ts` writes one `console.error` per
   failure, with a fixed message and the error, and nothing else logs. The user's
-  position is never logged. Not decided yet for iOS: decided in the same plan as its
-  `Errors:`; see the `logging` skill.
+  position is never logged. The iOS app uses Apple's `Logger` with the subsystem
+  `io.github.syyspe.Phainder`: `Loader.swift` writes one `error` per failure, with a
+  fixed message and the error, and nothing else logs.
 - UI: Finnish road signs. The first pharmacy in the list is a large blue sign
   with a thin white line inside its edge, and its distance is the biggest thing
   on the page. It is the only bold element; the rest are plain rows. Colours and
