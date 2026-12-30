@@ -1,9 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { fetchElements } from './overpass.ts'
 
-type Answer = () => Promise<Response>
+type Answer = typeof fetch
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -25,7 +26,8 @@ function pharmacies(count: number) {
   return Array.from({ length: count }, (_, id) => ({ type: 'node', id, lat: 60, lon: 24 }))
 }
 
-const goodAnswer = answer(JSON.stringify({ elements: pharmacies(700) }))
+const goodBody = JSON.stringify({ elements: pharmacies(700) })
+const goodAnswer = answer(goodBody)
 
 test('returns the elements from the first server without asking the second', async () => {
   const fetchStub = stubServers(goodAnswer, goodAnswer)
@@ -94,15 +96,64 @@ test.each([
   },
 )
 
-test('gives each server 120 seconds', async () => {
-  const timeout = vi.spyOn(AbortSignal, 'timeout')
+test('asks the second server when the first does not start to answer in 10 seconds', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const noAnswer: Answer = (_url, init) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+    })
+  const fetchStub = stubServers(noAnswer, goodAnswer)
+
+  const result = fetchElements()
+  await vi.advanceTimersByTimeAsync(9_999)
+  expect(fetchStub).toHaveBeenCalledTimes(1)
+  await vi.advanceTimersByTimeAsync(1)
+  expect(fetchStub).toHaveBeenCalledTimes(2)
+
+  const cause = new Error('No answer started within 10 seconds')
+  await expect(result).resolves.toMatchObject({
+    server: 'VK Maps',
+    failures: [new Error('Could not reach Private.coffee', { cause })],
+  })
+})
+
+test('does not cut off an answer that started in time', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const slowAnswer: Answer = async (_url, init) => {
+    const body = new ReadableStream({
+      start(controller) {
+        init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason))
+        setTimeout(() => {
+          controller.enqueue(new TextEncoder().encode(goodBody))
+          controller.close()
+        }, 45_000)
+      },
+    })
+    return new Response(body)
+  }
+  stubServers(slowAnswer, goodAnswer)
+
+  const result = fetchElements()
+  await vi.advanceTimersByTimeAsync(45_000)
+
+  await expect(result).resolves.toMatchObject({ server: 'Private.coffee', failures: [] })
+})
+
+test('gives each server 60 seconds for the whole answer', async () => {
+  const limits = [new AbortController(), new AbortController()]
+  const timeout = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockReturnValueOnce(limits[0].signal)
+    .mockReturnValueOnce(limits[1].signal)
   const fetchStub = stubServers(answer('Too busy', 504), goodAnswer)
 
   await fetchElements()
 
-  expect(timeout.mock.calls).toEqual([[120_000], [120_000]])
-  expect(fetchStub.mock.calls[0][1]?.signal).toBe(timeout.mock.results[0].value)
-  expect(fetchStub.mock.calls[1][1]?.signal).toBe(timeout.mock.results[1].value)
+  expect(timeout.mock.calls).toEqual([[60_000], [60_000]])
+  limits.forEach((limit, index) => {
+    limit.abort()
+    expect(fetchStub.mock.calls[index][1]?.signal?.aborted).toBe(true)
+  })
 })
 
 test('asks the second server when the first breaks off its answer', async () => {
