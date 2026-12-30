@@ -104,12 +104,14 @@ The root `.gitignore` already covers `data/dist/` and `data/node_modules/`.
    becomes `npm --prefix web test && npm --prefix data test`, and Lint
    likewise; the type check is listed too. Vitest gets `--passWithNoTests`
    until step 2, which removes it — test: none: no behaviour change
-2. `Parse a single rule`: days, times, `24/7`, `off`, and `null` for anything
+2. `Parse a single rule`: days, times, `24/7`, and `null` for anything
    unrecognised — test: `openingHours.test.ts`: `reads a day range`,
+   `reads a list of days with extra spaces`, `reads times without days as every
+   day`,
    `reads a range that wraps past Sunday`, `reads several times in a day`,
    `reads 24/7`, `returns null for week, month, date, comment and || rules`,
    `returns null when closing is not after opening`
-3. `Combine several rules`: `;`, `,`, `PH` and overlaps — test:
+3. `Combine several rules`: `;`, `,`, `off`, `PH` and overlaps — test:
    `openingHours.test.ts`: `a later rule replaces an earlier one`,
    `a comma adds a rule`, `drops public holidays`,
    `returns null when only public holidays are given`,
