@@ -30,6 +30,10 @@ struct ContentView: View {
         .font(.overpass(.regular, size: 16))
         .foregroundStyle(Color.ink)
         .background(Color.page)
+        .overlay(alignment: .top) {
+            // Without it, the scrolled list shows through the clock.
+            Color.page.ignoresSafeArea(edges: .top).frame(height: 0)
+        }
         .task { await location.load() }
         .task { await file.load() }
         .onChange(of: scenePhase) { updateOnReturn() }

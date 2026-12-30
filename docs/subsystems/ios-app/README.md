@@ -133,6 +133,8 @@ cancels the pull request's earlier run.
   unique among all the UI tests.
 - **A job can end without a runner.** GitHub then cancels `test` before its first step,
   and the run counts as failed although nothing was tested. Run it again.
+- **There is no navigation bar**, so nothing covers the list when it scrolls under the
+  clock. `ContentView` puts a strip in the page's colour there; `list-footer` shows it.
 - **The font is chosen by its PostScript name**, not its file name. A name that doesn't
   exist gives the system font without an error; `FontTests` finds that.
 
