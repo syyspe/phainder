@@ -15,7 +15,8 @@ right, but two things don't work:
   nothing. WebKit, which both use, keeps a refusal until the page is reloaded: its
   source says that the permission "can not change again in the lifetime of this page".
   The button only asks for the location again, so the same message comes back at once,
-  even after the user has fixed the setting as the message told them to.
+  even after the user has fixed the setting as the message told them to. Reloading the
+  page by hand works in both browsers, tried on the user's iPhone.
 - **The message in Edge on Windows.** It said only "Your location couldn't be found.
   Try again in a moment.", which isn't helpful: location was off in Windows, and the
   message doesn't mention it. Edge doesn't report this as a refusal, so the page can't
@@ -63,8 +64,6 @@ Rejected:
   session storage?
 - How is the button tested? The browser tests run in Chromium, which lets a page ask
   again after a refusal, so the existing test passes without a reload.
-- Is a reload enough on a real iPhone, in Safari and in Chrome? This comes from
-  WebKit's source and hasn't been tried.
 
 ---
 
