@@ -1,22 +1,29 @@
+import { useEffect, useState } from 'react'
 import type { Position } from './distance.ts'
 import { Footer } from './Footer.tsx'
+import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { getLocation } from './location.ts'
 import { Notice } from './Notice.tsx'
 import { OldDataNotice } from './OldDataNotice.tsx'
 import { fetchPharmacyFile, type PharmacyFile } from './pharmacyFile.ts'
 import { PharmacyList } from './PharmacyList.tsx'
-import { texts, type Language } from './texts.ts'
+import { startingLanguage, texts, type Language } from './texts.ts'
 import { useLoaded, type Loaded } from './useLoaded.ts'
 
-const language: Language = 'en'
-
 function App() {
+  const [language, setLanguage] = useState(() => startingLanguage(navigator.language))
   const location = useLoaded(getLocation)
   const file = useLoaded(fetchPharmacyFile)
   const fetchedAt = file.state.status === 'ready' ? file.state.value.fetchedAt : null
 
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.title = texts[language].heading
+  }, [language])
+
   return (
-    <div className="mx-auto max-w-160 px-4 py-6">
+    <div className="mx-auto max-w-160 px-4 pt-3 pb-6">
+      <LanguageSwitch language={language} onChange={setLanguage} />
       <main>
         <h1 className="mb-4 text-2xl font-bold">{texts[language].heading}</h1>
         <Content location={location} file={file} language={language} />

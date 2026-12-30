@@ -1,4 +1,6 @@
-export type Language = 'en'
+const languages = ['fi', 'sv', 'en'] as const
+
+export type Language = (typeof languages)[number]
 
 type Texts = {
   heading: string
@@ -49,8 +51,61 @@ const en: Texts = {
   fetched: (date) => `Data fetched ${date}`,
 }
 
-export const texts: Record<Language, Texts> = { en }
+const fi: Texts = {
+  heading: 'Lähimmät apteekit',
+  loading: 'Haetaan lähimpiä apteekkeja…',
+  noName: 'Apteekki',
+  open: 'Avoinna nyt',
+  closed: 'Nyt suljettu',
+  closedToday: 'Tänään suljettu koko päivän',
+  unknown: 'Aukioloajat eivät tiedossa',
+  hoursToday: (hours) => `Tänään ${hours}`,
+  directions: 'Reittiohjeet',
+  call: 'Soita',
+  onlyOpen: 'Vain nyt avoinna olevat',
+  leftOut: (count) =>
+    `10 lähimmästä jätetty pois, koska aukioloajat eivät ole tiedossa: ${count}`,
+  noneOpen: 'Yksikään apteekki, jonka aukioloajat tiedetään, ei ole nyt avoinna.',
+  noLocation:
+    'Phainder tarvitsee sijaintisi löytääkseen lähimmät apteekit. Jos olet estänyt sijainnin, salli se tälle sivulle selaimen asetuksista.',
+  fileFailed: 'Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.',
+  retry: 'Yritä uudelleen',
+  holidays: 'Aukioloajat voivat poiketa pyhäpäivinä.',
+  oldData: 'Tiedot ovat yli viikon vanhoja, joten aukioloajat voivat olla vanhentuneita.',
+  straightLine: 'Etäisyydet on mitattu linnuntietä.',
+  fetched: (date) => `Tiedot haettu ${date}`,
+}
 
-export function startingLanguage(_browserLanguage: string): string {
-  return 'en'
+const sv: Texts = {
+  heading: 'Närmaste apotek',
+  loading: 'Söker närmaste apotek…',
+  noName: 'Apotek',
+  open: 'Öppet nu',
+  closed: 'Stängt nu',
+  closedToday: 'Stängt hela dagen i dag',
+  unknown: 'Öppettiderna är okända',
+  hoursToday: (hours) => `I dag ${hours}`,
+  directions: 'Vägbeskrivning',
+  call: 'Ring',
+  onlyOpen: 'Bara de som är öppna nu',
+  leftOut: (count) =>
+    `Utelämnade bland de 10 närmaste eftersom öppettiderna är okända: ${count}`,
+  noneOpen: 'Inget apotek med kända öppettider är öppet nu.',
+  noLocation:
+    'Phainder behöver din plats för att hitta de närmaste apoteken. Om du har blockerat den kan du tillåta den för sidan i webbläsarens inställningar.',
+  fileFailed:
+    'Listan över apotek kunde inte laddas. Kontrollera internetanslutningen och försök igen.',
+  retry: 'Försök igen',
+  holidays: 'Öppettiderna kan avvika på helgdagar.',
+  oldData: 'Uppgifterna är över en vecka gamla, så öppettiderna kan vara inaktuella.',
+  straightLine: 'Avstånden är fågelvägen.',
+  fetched: (date) => `Uppgifterna hämtade ${date}`,
+}
+
+export const texts: Record<Language, Texts> = { fi, sv, en }
+
+/** Takes a language tag, such as "sv-FI". */
+export function startingLanguage(browserLanguage: string): Language {
+  const code = browserLanguage.split('-')[0]
+  return languages.find((language) => language === code) ?? 'en'
 }
