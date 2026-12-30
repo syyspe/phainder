@@ -46,10 +46,12 @@ macOS run on the PR has passed and its screenshots have been looked at.
   boundary decides; see the `error-handling` skill.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
-  and one at the finish. The web app has no log server: `useLoaded.ts` writes
-  one `console.error` per failure, with a fixed message and the error, and
-  nothing else logs. The user's position is never logged. Not decided yet for
-  iOS: decided in the same plan as its `Errors:`; see the `logging` skill.
+  and one at the finish, which names the server that was used. It also writes
+  one `warn` for each server that failed when another one worked. The web app
+  has no log server: `useLoaded.ts` writes one `console.error` per failure, with
+  a fixed message and the error, and nothing else logs. The user's position is
+  never logged. Not decided yet for iOS: decided in the same plan as its
+  `Errors:`; see the `logging` skill.
 - UI: Finnish road signs. The first pharmacy in the list is a large blue sign
   with a thin white line inside its edge, and its distance is the biggest thing
   on the page. It is the only bold element; the rest are plain rows. Colours and

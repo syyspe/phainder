@@ -8,7 +8,8 @@ const log = pino({ level: process.env.LOG_LEVEL ?? 'info' }, pino.destination(st
 
 log.info({ outputPath }, 'pharmacy data job started')
 try {
-  const result = await runJob(outputPath)
+  const { failures, ...result } = await runJob(outputPath)
+  for (const err of failures) log.warn({ err }, 'Overpass server failed, so the next one was asked')
   log.info(result, 'pharmacy data job finished')
 } catch (err) {
   log.error({ err }, 'pharmacy data job failed')
