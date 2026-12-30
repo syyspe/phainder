@@ -25,9 +25,8 @@ or the web app.
 ### How an iOS change is checked
 
 There is no Mac and no Apple Developer membership, so nothing is tried on a real
-iPhone. A change is verified when its macOS run on the PR has passed and its
-screenshots have been looked at. The local commands in `CLAUDE.md` don't cover
-iOS.
+iPhone. The `iOS` part of `CLAUDE.md` says how a change is verified, and how to do
+it with few macOS runs.
 
 ### Same rules as the web app
 
