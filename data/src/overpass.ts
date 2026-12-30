@@ -12,11 +12,7 @@ out center tags;
 type OverpassBody = { elements?: unknown; remark?: string } | null
 
 export async function fetchElements(): Promise<OsmElement[]> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'User-Agent': 'pharmacy-data-job' },
-    body: new URLSearchParams({ data: query }),
-  })
+  const response = await sendQuery()
   if (!response.ok) throw new Error(`Overpass answered with status ${response.status}`)
 
   const body = parseBody(await response.text())
@@ -24,6 +20,18 @@ export async function fetchElements(): Promise<OsmElement[]> {
   if (body?.remark) throw new Error(`Overpass did not finish the query: ${body.remark}`)
   if (!Array.isArray(body?.elements)) throw new Error('Overpass answered without a list of elements')
   return body.elements
+}
+
+async function sendQuery(): Promise<Response> {
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      headers: { 'User-Agent': 'pharmacy-data-job' },
+      body: new URLSearchParams({ data: query }),
+    })
+  } catch (cause) {
+    throw new Error('Could not reach Overpass', { cause })
+  }
 }
 
 function parseBody(text: string): OverpassBody {
