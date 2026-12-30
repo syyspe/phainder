@@ -41,10 +41,20 @@ failed run mean little.
 
 ## Approach
 
-- **Retry:** in the data job, around the two servers. The order of the servers,
-  and the minimum of 700 pharmacies stay the same.
-- **Time limit:** 10 seconds per try, in place of 120. See the first open question
-  for what it has to cover.
+- **Retry:** in the data job, around the two servers. Their order and the minimum of
+  700 pharmacies stay the same.
+- **Time limits:** in place of 120 seconds, each try gets 10 seconds for the server
+  to start answering, and 60 seconds for the whole answer. The 10 seconds can't
+  cover the whole answer, because good ones have taken 11 to 45 seconds. One request
+  to each server from a home connection on 2026-12-30:
+
+  | Server | Starts to answer | Whole answer |
+  |---|---|---|
+  | Private.coffee | 0.5 s | 22.2 s |
+  | VK Maps | 0.2 s | 10.7 s |
+
+- **The job's limit in `pages.yml`:** three rounds take 7 minutes at most, and
+  usually about one, so the 5 minutes have to go up.
 - **Age check:** on the earlier file that the Pages workflow downloads when the job
   has failed. It replaces the step that now fails every such run. The limit is the
   one the page uses in `web/src/OldDataNotice.tsx`.
@@ -70,19 +80,6 @@ minutes later passed.
 
 ## Open questions
 
-- **What do the 10 seconds cover?** They can't cover the whole answer, or nearly
-  every good one would be cut off: good answers have taken 11 to 45 seconds. They
-  can cover the wait until the server starts to answer. One request to each server
-  from a home connection on 2026-12-30:
-
-  | Server | Starts to answer | Whole answer |
-  |---|---|---|
-  | Private.coffee | 0.5 s | 22.2 s |
-  | VK Maps | 0.2 s | 10.7 s |
-
-  The rest of the answer then needs a longer limit of its own. Suggested: 60 seconds
-  for the whole answer. Three rounds then take 7 minutes at most, and usually about
-  one, so the job's 5-minute limit in `pages.yml` has to go up.
 - How does the workflow tell a failure of the servers from any other failure of the
   job? Today both exit with 1.
 
