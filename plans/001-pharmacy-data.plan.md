@@ -59,7 +59,7 @@ understands, and everything else becomes `null`.
   (`09:00-12:00,12:30-16:00`); `off` and `closed`; extra spaces.
 - **`;` between rules:** a later rule replaces an earlier one for its days, as
   the OpenStreetMap format defines.
-- **`,` before a new day and time:** adds to that day. If two ranges on one day
+- **`,` before a new day and time:** adds to that day, but `off` closes it. If two ranges on one day
   then overlap (`Mo-Sa 09:00-18:00, Sa,Su 09:00-15:00`), the hours are unknown.
 - **Days no rule mentions** are closed, as the format defines.
 - **`PH`** is removed from the day list, and a rule only for `PH` is ignored.
@@ -113,13 +113,16 @@ The root `.gitignore` already covers `data/dist/` and `data/node_modules/`.
    `returns null when closing is not after opening`
 3. `Combine several rules`: `;`, `,`, `off`, `PH` and overlaps — test:
    `openingHours.test.ts`: `a later rule replaces an earlier one`,
-   `a comma adds a rule`, `drops public holidays`,
+   `a comma adds a rule`, `closes a day that a comma turns off`, `sorts the
+   times of a day`, `drops public holidays`,
    `returns null when only public holidays are given`,
-   `returns null when times overlap`
+   `returns null when times overlap`,
+   `returns null when one of several rules is not understood`
 4. `Convert a pharmacy`: ID, coordinates (`center` for ways and relations),
    name, address, phone and website, with `contact:phone` and
    `contact:website` as fallbacks, and the hours. A website that isn't one
-   `http` or `https` URL is left out, and so are several joined with `;` — test: `pharmacy.test.ts`:
+   `http` or `https` URL is left out, and so are several joined with `;` —
+   test: `pharmacy.test.ts`:
    `converts a node with every field`, `uses the center of a way`,
    `uses the contact tags when the main ones are missing`,
    `leaves out what is missing`, `leaves out the missing parts of an address`,

@@ -60,6 +60,7 @@ keep by hand.
 
 | Doc | Status | Covers |
 |---|---|---|
+| [pharmacy-data](subsystems/pharmacy-data/README.md) | In progress | The format of the pharmacy file; how the job works is still to be added |
 
 ### Tier 3 — modules (`docs/subsystems/<name>/modules/`)
 
