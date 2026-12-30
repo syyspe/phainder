@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
 
+# macOS runners can take many minutes to start, so a new push cancels the run before it.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
 # Names the shell, which also makes a step fail when the left side of a pipe fails.
 defaults:
   run:
@@ -42,6 +47,7 @@ jobs:
         run: '"$RUNNER_TEMP/swiftlint/swiftlint-static" lint --strict ios'
 
   test:
+    needs: lint # so that a lint error doesn't use a macOS runner
     runs-on: macos-26
     timeout-minutes: 30
     env:

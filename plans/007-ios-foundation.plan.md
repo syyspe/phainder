@@ -59,6 +59,9 @@ its GitHub release, checks its SHA-256
 (`caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d`), and runs
 `swiftlint-static lint --strict ios` with the default rules.
 
+A new push cancels the PR's earlier run, and `test` needs `lint`, so that fewer macOS runners
+are used.
+
 **`test`** — `macos-26`, 30 minutes, with
 `DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer` and the destination
 `platform=iOS Simulator,name=iPhone 17,OS=26.5`:
@@ -90,8 +93,10 @@ written yet:
   screenshots have been looked at.
 - Follow it: `gh pr checks --watch`; why it failed: `gh run view <id> --log-failed`; the
   screenshots: `gh run download <id> -n ios-screenshots -D <new folder>`.
-- Build: open a draft PR once the first commit is there. Push each `Red:` commit alone
-  and wait for its run to fail on the new test; then push the code and wait for it to pass.
+- Build: open a draft PR once the first commit is there. macOS runners are slow to
+  start, so use few runs: push the `Red:` commits of several steps together and wait for one
+  run to fail on every new test; then push their code together and wait for it to pass. A
+  push cancels the run before it, and one that changes only docs starts a run too.
 - Ship: the branch is already published, so sync with `git merge origin/HEAD`, not a
   rebase. Push and wait for the run before `proof.py`. Then update the draft's description
   and mark it ready, instead of `gh pr create`.
@@ -120,9 +125,9 @@ The Architecture line for `ios/`, the test locations under Conventions and "iOS 
 4. `Say how iOS is verified`: `CLAUDE.md`, `REVIEW.md`, `README.md` and
    `brief/split-ios-app.md` — test: none: no behaviour change
 
-After each push, wait for the run before the next one, and put the failing lines of a red
-run in the message of the code commit that follows: the `Red:` commit exists before its
-run does.
+Steps 2 and 3 share their runs: push both `Red:` commits and wait for one red run that fails
+on both tests, then push their code and step 4 together. Put the failing lines of the red run
+in the messages of the code commits: the `Red:` commits exist before their run does.
 
 ### Notes for the build
 
@@ -142,6 +147,8 @@ Decided by the user on 2026-12-30:
 - iOS 26 is the oldest version.
 - SwiftLint, in CI.
 - An early draft PR for the red runs; iOS streams aren't run by the autopilot.
+- As few macOS runs as possible — a runner can take over 10 minutes to start, for a job of
+  one minute. Decided during the build.
 
 Decided by this plan:
 
