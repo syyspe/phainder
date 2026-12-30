@@ -114,6 +114,16 @@ for (const [problem, code] of Object.entries(locationFailures)) {
   })
 }
 
+test('says that the location is not found in a browser without geolocation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', { value: undefined })
+  })
+  await openPage(page, { pharmacies })
+
+  await expectLocationMessages(page, 'location-missing', notFoundMessages)
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+})
+
 const badAnswers: Record<string, (route: Route) => Promise<void>> = {
   'network failure': (route) => route.abort(),
   'error status': (route) => route.fulfill({ status: 404, body: 'Not found' }),
