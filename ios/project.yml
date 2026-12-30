@@ -31,6 +31,12 @@ targets:
     sources: [PhainderTests]
     dependencies:
       - target: Phainder
+  PhainderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [PhainderUITests]
+    dependencies:
+      - target: Phainder
 
 schemes:
   Phainder:
@@ -38,4 +44,4 @@ schemes:
       targets:
         Phainder: all
     test:
-      targets: [PhainderTests]
+      targets: [PhainderTests, PhainderUITests]
