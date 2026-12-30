@@ -42,3 +42,20 @@ test('shows the nearest pharmacy as a road sign', async ({ page }) => {
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(pageWidth).toBe(360)
 })
+
+test('links to directions and the phone', async ({ page }) => {
+  await openPage(page, {
+    pharmacies: [pharmacyAt(1, { phone: '+358 9 123-456;+358 9 654321' }), pharmacyAt(2)],
+  })
+  await attachScreen(page, 'directions-and-call')
+
+  const entries = page.getByRole('listitem')
+  const directions = entries.nth(0).getByRole('link', { name: 'Directions' })
+  await expect(directions).toHaveAttribute(
+    'href',
+    'https://www.google.com/maps/dir/?api=1&destination=60.173,24.94',
+  )
+  const call = entries.nth(0).getByRole('link', { name: 'Call' })
+  await expect(call).toHaveAttribute('href', 'tel:+3589123456')
+  await expect(entries.nth(1).getByRole('link')).toHaveText(['Directions'])
+})
