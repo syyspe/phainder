@@ -12,14 +12,18 @@ for the web and one for iOS, showing the same pharmacy data.
 ## Parts
 
 - `web/` — the web app, in React and TypeScript, built with Vite and styled
-  with Tailwind CSS. Today it is the Vite starter page.
+  with Tailwind CSS. It lists the pharmacies nearest to the user. Details:
+  [web app](subsystems/web-app/README.md).
 - `ios/` — the native SwiftUI app. Not created yet. It will be built, tested
   and screenshotted in GitHub Actions on a macOS runner; that workflow isn't
   written yet either.
 - `data/` — the data job, in TypeScript, which Node runs directly. It makes the
-  pharmacy JSON file from OpenStreetMap data. A GitHub Actions workflow runs it
-  once a day and publishes the file on GitHub Pages. Details:
+  pharmacy JSON file from OpenStreetMap data. Details:
   [pharmacy data](subsystems/pharmacy-data/README.md).
+
+One GitHub Actions workflow publishes the web app and the file together on
+GitHub Pages, daily and when either part changes on `master`:
+[publishing](subsystems/pharmacy-data/README.md#publishing).
 
 ## Entry points
 
@@ -27,7 +31,8 @@ for the web and one for iOS, showing the same pharmacy data.
 - **Dev server, build and unit tests:** the scripts in `web/package.json`, all
   configured by `web/vite.config.ts`.
 - **Browser tests:** `web/playwright.config.ts` starts its own dev server on
-  port 5183 and runs the tests in `web/e2e/`.
+  port 5183 and runs the tests in `web/e2e/`. They answer the request for the
+  file themselves.
 - **Data job:** `npm --prefix data start` runs `data/src/main.ts`.
 
 ## How the parts talk
@@ -36,7 +41,7 @@ The apps share no code and never call each other, and there is no backend. The
 job writes one static JSON file and both apps read it. Opening hours are
 simplified in the job, so neither app interprets raw opening hours.
 
-The job's side is built. Neither app reads the file yet.
+The web app reads the file from its own site. The iOS app isn't built yet.
 
 ## Contracts and compatibility
 
