@@ -9,6 +9,8 @@ type Texts = {
   closedToday: string
   unknown: string
   hoursToday: (hours: string) => string
+  directions: string
+  call: string
   holidays: string
 }
 
@@ -21,6 +23,8 @@ const en: Texts = {
   closedToday: 'Closed all day today',
   unknown: 'Hours unknown',
   hoursToday: (hours) => `Today ${hours}`,
+  directions: 'Directions',
+  call: 'Call',
   holidays: 'Hours on public holidays may differ.',
 }
 

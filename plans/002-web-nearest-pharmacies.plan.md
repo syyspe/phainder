@@ -30,7 +30,7 @@ New, in `web/src/`, each `.ts` with its test beside it:
 - `useLoaded.ts` — hook: loading, failed or ready, with retry; the one place
   that catches errors (tested by e2e only)
 - `PharmacyList.tsx`, `PharmacyEntry.tsx`, `Notice.tsx`, `Footer.tsx`,
-  `LanguageSwitch.tsx`, `OpeningStatus.tsx` — the page's parts
+  `LanguageSwitch.tsx`, `OpeningStatus.tsx`, `PharmacyLinks.tsx` — the page's parts
 - `useNow.ts` — hook: the current time, updated every minute (tested by e2e only)
 
 Changed or removed:

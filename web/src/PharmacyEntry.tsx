@@ -3,6 +3,7 @@ import type { NearbyPharmacy } from './nearest.ts'
 import type { FinnishTime } from './openingHours.ts'
 import { OpeningStatus } from './OpeningStatus.tsx'
 import type { Pharmacy } from './pharmacyFile.ts'
+import { PharmacyLinks } from './PharmacyLinks.tsx'
 import { texts, type Language } from './texts.ts'
 
 const signStyle = {
@@ -35,6 +36,7 @@ export function PharmacyEntry({ entry, isNearest, now, language }: Props) {
         <h2 className={style.name}>{pharmacy.name ?? texts[language].noName}</h2>
         <p>{addressText(pharmacy)}</p>
         <OpeningStatus hours={pharmacy.hours} now={now} language={language} />
+        <PharmacyLinks pharmacy={pharmacy} language={language} />
       </div>
     </li>
   )
