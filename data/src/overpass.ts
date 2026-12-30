@@ -11,8 +11,9 @@ const servers: Server[] = [
 // OpenStreetMap had 786 on 2026-12-30. Far fewer means that the answer is incomplete.
 const minimumPharmacies = 700
 
-// Two servers have to fit in the 5 minutes that pages.yml gives the job.
-const timeLimitMs = 120_000
+// A busy server is given up on early, but a good answer can take 45 seconds to arrive.
+const startLimitMs = 10_000
+const answerLimitMs = 60_000
 
 const query = `
 [out:json][timeout:120];
@@ -62,16 +63,30 @@ type Answer = { ok: boolean; status: number; text: string }
 
 async function sendQuery({ name, url }: Server): Promise<Answer> {
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'User-Agent': 'phainder (+https://github.com/syyspe/phainder)' },
-      body: new URLSearchParams({ data: query }),
-      signal: AbortSignal.timeout(timeLimitMs),
-    })
+    const response = await postQuery(url)
     // Read here, because the connection can also break while the body arrives.
     return { ok: response.ok, status: response.status, text: await response.text() }
   } catch (cause) {
     throw new Error(`Could not reach ${name}`, { cause })
+  }
+}
+
+/** Resolves when the server starts to answer. The body can still be on its way. */
+async function postQuery(url: string): Promise<Response> {
+  const start = new AbortController()
+  const startTimer = setTimeout(
+    () => start.abort(new Error('No answer started within 10 seconds')),
+    startLimitMs,
+  )
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      headers: { 'User-Agent': 'phainder (+https://github.com/syyspe/phainder)' },
+      body: new URLSearchParams({ data: query }),
+      signal: AbortSignal.any([start.signal, AbortSignal.timeout(answerLimitMs)]),
+    })
+  } finally {
+    clearTimeout(startTimer)
   }
 }
 
