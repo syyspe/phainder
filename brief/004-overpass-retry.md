@@ -29,16 +29,22 @@ failed run mean little.
    again, at most twice. So there are at most three rounds.
 2. The run passes with fresh data as soon as any round gives a good answer.
 3. If every round fails, the app is published with the earlier file, as today. The
-   run passes if that file's `fetchedAt` is at most 7 days old.
-4. If that file is more than 7 days old, the app is still published with it, but
-   the run is marked as failed.
+   run passes if that file will still be at most 7 days old when the next daily run
+   is due.
+4. Otherwise the app is still published with that file, but the run is marked as
+   failed. So a run fails before the page starts to warn, not after.
 5. A run that passes with the earlier file says so, with the age of the data.
 6. The log says why each server failed in each round.
+7. Only failures of the servers are let through. A bug in the job or a failed
+   install fails the run at once, whatever the data's age. The app is still
+   published with the earlier file, as today.
 
 ## Approach
 
 - **Retry:** in the data job, around the two servers. The order of the servers,
-  the 120 seconds per server and the minimum of 700 pharmacies stay the same.
+  and the minimum of 700 pharmacies stay the same.
+- **Time limit:** 10 seconds per try, in place of 120. See the first open question
+  for what it has to cover.
 - **Age check:** on the earlier file that the Pages workflow downloads when the job
   has failed. It replaces the step that now fails every such run. The limit is the
   one the page uses in `web/src/OldDataNotice.tsx`.
@@ -64,17 +70,21 @@ minutes later passed.
 
 ## Open questions
 
-- **Time limits:** the workflow gives the job 5 minutes, install included, and the
-  whole run 15. Busy servers answer in about a second, so three rounds usually take
-  about a minute. If every request ran to its 120 seconds, they would take 13. Should
-  the limits go up, or the job stop starting new rounds after a certain time?
-- **The last day:** the workflow runs once a day, so the data can pass 7 days
-  between two runs. The page could then warn for up to a day before a run fails.
-  Is that fine, or should a run fail when the data would get too old before the
-  next one?
-- **Faults in the job itself:** a bug in the job, or a failed install, would also
-  pass for up to 7 days, with only the message of item 5. Is that fine, or should
-  only failures of the servers be let through?
+- **What do the 10 seconds cover?** They can't cover the whole answer, or nearly
+  every good one would be cut off: good answers have taken 11 to 45 seconds. They
+  can cover the wait until the server starts to answer. One request to each server
+  from a home connection on 2026-12-30:
+
+  | Server | Starts to answer | Whole answer |
+  |---|---|---|
+  | Private.coffee | 0.5 s | 22.2 s |
+  | VK Maps | 0.2 s | 10.7 s |
+
+  The rest of the answer then needs a longer limit of its own. Suggested: 60 seconds
+  for the whole answer. Three rounds then take 7 minutes at most, and usually about
+  one, so the job's 5-minute limit in `pages.yml` has to go up.
+- How does the workflow tell a failure of the servers from any other failure of the
+  job? Today both exit with 1.
 
 ---
 
