@@ -62,9 +62,10 @@ uses the first number if the file has several separated by `;`, and keeps only
 ### Languages
 
 The page starts in the browser's language if that is Finnish, Swedish or English,
-and in English otherwise. The choice isn't remembered. Changing it also changes
-the page's title and `<html lang>`. A new text goes in the `Texts` type, so
-TypeScript reports a language that lacks it.
+and in English otherwise. A language that the user picks is kept in the browser's
+history entry (`history.state`), so it lasts over a reload but not to a new visit.
+Changing it also changes the page's title and `<html lang>`. A new text goes in the
+`Texts` type, so TypeScript reports a language that lacks it.
 
 ## When something fails
 
@@ -72,10 +73,13 @@ TypeScript reports a language that lacks it.
 |---|---|
 | The position is refused on an iPhone or iPad | That it isn't allowed, the place in the phone's settings, and "Try again" |
 | The position is refused on another device | That it isn't allowed, to allow it in the browser's and the device's settings, and "Try again" |
-| The position is unavailable or times out, or the browser has no geolocation | That it couldn't be found, and "Try again" |
+| The position is unavailable or times out, or the browser has no geolocation | That it couldn't be found, to check that location is on in the device's settings, and "Try again" |
 | The file can't be reached, has an error status, isn't JSON or has no list | The file message and "Try again" |
 | Both the position and the file | The location message first |
 | The data is more than 7 days old | A warning above the list, which still shows |
+
+After a refusal, "Try again" reloads the page. After any other failure it only loads
+again what failed.
 
 `useLoaded` writes one `console.error` per failure, and nothing else logs. Other
 code throws an `Error` with a specific message and its `cause`, which the page
@@ -95,7 +99,10 @@ never shows.
 - **In development each load runs twice**, because of React's `StrictMode`, so a
   failure is logged twice.
 - **A browser that has been told no** may not ask for the position again. The
-  message for a refusal therefore names the settings to change.
+  message for a refusal therefore names the settings to change. WebKit, which
+  Safari and Chrome on an iPhone use, also keeps a refusal until the page is
+  reloaded, even if the setting has been fixed. That is why "Try again" reloads.
+  Chromium doesn't do this, so the browser test imitates it.
 - **iOS has its own setting for the location**, under Location Services, with
   an entry for Safari Websites and one for each other browser. The message for an
   iPhone or iPad covers them all, because the app doesn't detect the browser.
