@@ -1,5 +1,5 @@
 {
-  "setup": "npm --prefix web ci && npm --prefix web exec -- playwright install chromium",
+  "setup": "npm --prefix web ci && npm --prefix data ci && npm --prefix web exec -- playwright install chromium",
   "gate_retries": 2,
   "rework_rounds": 2,
   "before_after": true,

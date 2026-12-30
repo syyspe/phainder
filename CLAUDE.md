@@ -2,15 +2,17 @@
 
 ## Commands
 
-All commands run from the repo root and cover the web app. Use Node 26
-(`nvm use` reads `.nvmrc`).
+All commands run from the repo root and cover the web app and the data job. Use
+Node 26 (`nvm use` reads `.nvmrc`).
 
 - Build: `npm --prefix web run build` — type-checks, then bundles to `web/dist/`
-- Test: `npm --prefix web test` — Vitest 5.1.2
-- Lint: `npm --prefix web run lint` — oxlint
+- Type check of the data job: `npm --prefix data run typecheck`; it has no build
+- Test: `npm --prefix web test && npm --prefix data test` — Vitest 5.1.2
+- Lint: `npm --prefix web run lint && npm --prefix data run lint` — oxlint
 - Format: none yet
 - E2E: `npm --prefix web run test:e2e` — Playwright 1.66.1, Chromium
 - Dev server: `npm --prefix web run dev`
+- Data job: `npm --prefix data start` — writes `data/dist/pharmacies.json`
 
 Test is the gate before a PR. E2E is slower and starts its own server; the
 verifier, Stage 4 and the autopilot run it after Test when it's set.
