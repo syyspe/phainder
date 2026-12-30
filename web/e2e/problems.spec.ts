@@ -7,9 +7,9 @@ const fileMessage = "The list of pharmacies couldn't be loaded."
 type Messages = { fi: string; sv: string; en: string }
 
 const notFoundMessages: Messages = {
-  fi: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
-  sv: 'Din plats kunde inte hittas. Försök igen om en stund.',
-  en: "Your location couldn't be found. Try again in a moment.",
+  fi: 'Sijaintiasi ei löytynyt. Tarkista, että sijainti on käytössä laitteen asetuksissa, ja yritä uudelleen.',
+  sv: 'Din plats kunde inte hittas. Kontrollera att platstjänster är på i enhetens inställningar och försök igen.',
+  en: "Your location couldn't be found. Check that location is on in your device's settings, and try again.",
 }
 
 const refusedMessages: Messages = {
