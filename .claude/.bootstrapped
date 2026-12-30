@@ -1,0 +1,4 @@
+project: Phainder
+stack: web - React + Vite + TypeScript + Tailwind CSS (web/); iOS - SwiftUI (ios/, not created yet)
+versions: Node 26.15.1, React 19.3.1, Vite 8.4.6, TypeScript 7.1.2, Tailwind CSS 4.3.5, Vitest 5.1.2, Playwright 1.66.1
+date: 2026-12-30

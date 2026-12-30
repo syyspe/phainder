@@ -1,0 +1,45 @@
+# Architecture
+
+<!-- sources: web/index.html web/src/main.tsx web/package.json web/vite.config.ts web/playwright.config.ts -->
+
+Up: [content plan](content-plan.md)
+
+## Purpose
+
+Phainder finds the nearest pharmacy in Finland. It is two separate apps, one
+for the web and one for iOS, showing the same pharmacy data.
+
+## Parts
+
+- `web/` — the web app, in React and TypeScript, built with Vite and styled
+  with Tailwind CSS. Today it is the Vite starter page.
+- `ios/` — the native SwiftUI app. Not created yet. It will be built, tested
+  and screenshotted in GitHub Actions on a macOS runner; that workflow isn't
+  written yet either.
+- The data job — a scheduled job that will produce the pharmacy JSON file
+  from OpenStreetMap data. Not built yet; where it runs is undecided.
+
+## Entry points
+
+- **Web app:** `web/index.html` loads `web/src/main.tsx`, which renders `App`.
+- **Dev server, build and unit tests:** the scripts in `web/package.json`, all
+  configured by `web/vite.config.ts`.
+- **Browser tests:** `web/playwright.config.ts` starts its own dev server on
+  port 5183 and runs the tests in `web/e2e/`.
+
+## How the parts talk
+
+This is the agreed design; none of it is built yet. The apps share no code and
+never call each other, and there is no backend. The job writes one static JSON
+file and both apps read it. Opening hours are simplified in the job, so
+neither app interprets raw opening hours.
+
+## Contracts and compatibility
+
+OpenStreetMap data is licensed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the
+code's MIT license:
+
+- Both apps show "© OpenStreetMap contributors", linked to
+  [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).
+- The JSON file is derived from that data, so it is published under ODbL too.
