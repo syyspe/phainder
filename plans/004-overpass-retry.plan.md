@@ -22,7 +22,7 @@ replaces the whole site: every run needs both the app and a file.
 
 ## Affected files
 
-- `data/src/overpass.ts` — rounds, time limits, `ServerError`, status 400
+- `data/src/overpass.ts` — rounds, the time limit, `ServerError`, status 400
 - `data/src/main.ts` — exit code 75 when no server gave a usable answer; the text
   of the warning
 - `data/src/checkAge.ts` — new: passes or fails by the age of the earlier file
@@ -55,12 +55,9 @@ replaces the whole site: every run needs both the app and a file.
   `new Error('Round 2', { cause: err })`. Pino prints this as "Round 2:
   Private.coffee answered with status 504" (checked), also in `aggregateErrors`.
 - **All rounds fail:** the same `AggregateError` as today, now with six errors.
-- **Time limits per try:** `AbortSignal.any` of two signals:
-  - 10 seconds until `fetch` resolves, which is when the headers have arrived: an
-    `AbortController` and a `setTimeout`, cleared in `finally` when `fetch` settles.
-    Its reason is `new Error('No answer started within 10 seconds')`, which becomes
-    the `cause`.
-  - 60 seconds for everything, with the body: `AbortSignal.timeout(60_000)`.
+- **Time limit per try:** 60 seconds for everything, with the body:
+  `AbortSignal.timeout(60_000)`. There is no limit for the start of the answer,
+  because the headers arrive only just before the body ends (see the brief).
 
 ### Telling a server failure from others
 
@@ -143,6 +140,9 @@ code on (checked).
    old before the next run is done`, `fails when the file has no valid date`
 6. `Fetch only at night, and use the exit code and the age`: `pages.yml` — test: none: no
    behaviour change that can be tested here, because the workflow runs only on GitHub
+7. `Give a slow answer its 60 seconds`: added in Ship. Step 1's limit of 10 seconds for
+   the start cut off good answers, so it goes, with its two tests — test:
+   `overpass.test.ts`: `waits for an answer that starts late`
 
 ### Notes for the tests
 
@@ -168,6 +168,12 @@ Decided by the user on 2026-12-30:
 - A push doesn't fetch the data, within the same workflow — fresh data at each app
   publish has little benefit, and a separate workflow would need another place to
   store the file.
+
+Decided by the user in Ship, on 2026-12-30:
+
+- No limit for the start of the answer — the servers send their headers after 16 to 31
+  seconds. A server that never answers now takes 60 seconds, and three rounds still
+  take 7 minutes at most.
 
 Decided by this plan:
 
@@ -203,7 +209,7 @@ Both are already decided; the brief's change extends them:
   both servers fail` and the expected `failures`; in `job.test.ts`, `keeps the old
   file when there are too few pharmacies` and the failures' messages; in
   `main.test.ts`, the failed fetch
-- Failure cases: a server that never starts to answer, or doesn't finish → the next
+- Failure cases: a server that doesn't finish its answer in time → the next
   one is asked; all three rounds fail → exit 75, one error line, old file untouched;
   status 400 → exit 1, no retry; an earlier file that is too old or has no date →
   exit 1
@@ -214,7 +220,7 @@ Both are already decided; the brief's change extends them:
 ## Docs
 
 - Update: `docs/subsystems/pharmacy-data/README.md` — "How the job works" (exit
-  codes, logs), "The servers" (rounds, time limits, status 400, "No server is asked
+  codes, logs), "The servers" (rounds, the time limit, status 400, "No server is asked
   twice"), "Publishing" (what each kind of run does, limits, the age check, when a run
   fails), and `checkAge.ts`
   in its `sources`

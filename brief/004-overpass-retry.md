@@ -45,16 +45,18 @@ failed run mean little.
 
 - **Retry:** in the data job, around the two servers. Their order and the minimum of
   700 pharmacies stay the same.
-- **Time limits:** in place of 120 seconds, each try gets 10 seconds for the server
-  to start answering, and 60 seconds for the whole answer. The 10 seconds can't
-  cover the whole answer, because good ones have taken 11 to 45 seconds. One request
-  to each server from a home connection on 2026-12-30:
+- **Time limit:** in place of 120 seconds, each try gets 60 seconds for the whole
+  answer. Good ones have taken 11 to 45 seconds. There is no separate limit for the
+  start of the answer: with Node's `fetch`, the servers send their headers only when
+  the answer is almost complete. Measured from a home connection on 2026-12-30:
 
-  | Server | Starts to answer | Whole answer |
+  | Server | Headers | Whole answer |
   |---|---|---|
-  | Private.coffee | 0.5 s | 22.2 s |
-  | VK Maps | 0.2 s | 10.7 s |
+  | Private.coffee | 31.0 s | 31.5 s |
+  | VK Maps | 16.2 s | 16.3 s |
 
+  A limit of 10 seconds for the start was built first. Ship found that it would have
+  cut off these good answers, and it was removed.
 - **The job's limit in `pages.yml`:** three rounds take 7 minutes at most, and
   usually about one, so the 5 minutes have to go up.
 - **Age check:** on the earlier file that the Pages workflow downloads when the job
