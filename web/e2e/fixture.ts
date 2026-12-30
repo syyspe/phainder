@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test'
+import { test as base, type Page, type Route } from '@playwright/test'
 import type { Week } from '../src/openingHours.ts'
 import type { Pharmacy } from '../src/pharmacyFile.ts'
 
@@ -34,12 +34,19 @@ export function pharmacyAt(step: number, details: Partial<Pharmacy> = {}): Pharm
   }
 }
 
-type Setup = { pharmacies: Pharmacy[]; now?: string; fetchedAt?: string }
+type FileContents = { pharmacies: Pharmacy[]; fetchedAt?: string }
 
+export function answerWithFile({ pharmacies, fetchedAt = '2026-12-30T03:23:41.000Z' }: FileContents) {
+  return (route: Route) => route.fulfill({ json: { fetchedAt, pharmacies } })
+}
+
+type Setup = FileContents & { now?: string; answer?: (route: Route) => Promise<void> }
+
+/** `answer` replaces the normal answer to the file request. */
 export async function openPage(page: Page, setup: Setup) {
-  const { pharmacies, now = wednesdayNoon, fetchedAt = '2026-12-30T03:23:41.000Z' } = setup
+  const { now = wednesdayNoon, answer = answerWithFile(setup) } = setup
   await page.clock.install({ time: now })
-  await page.route('**/pharmacies.json', (route) => route.fulfill({ json: { fetchedAt, pharmacies } }))
+  await page.route('**/pharmacies.json', answer)
   await page.goto('./')
   await page.waitForLoadState('networkidle')
 }
