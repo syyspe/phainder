@@ -31,18 +31,23 @@ screenshots have been looked at.
 - Follow a run: `gh pr checks --watch`. Why it failed:
   `gh run view <id> --log-failed`. The screenshots:
   `gh run download <id> -n ios-screenshots -D <new folder>`
-- Few runs: a macOS runner can take over 10 minutes to start. A push cancels the
-  run before it, and a push that changes only docs starts one too, so push
-  commits together
-- Build: no red step and no `Red:` commits for iOS, whatever the `sdlc` and
-  `simple-code` skills say. Each step still gets its tests, committed with its code.
-  Push nothing until every step is committed; then open the draft PR, which starts
-  one run. Fix everything that run finds, push the fixes together, and run again only
-  if there were any. The `verifier` and reviews don't report the missing `Red:`
-  commits
-- Ship: the branch is already published, so sync with `git merge origin/HEAD`, not
-  a rebase. Push and wait for the run before `proof.py`. Then update the draft's
-  description and mark it ready, instead of `gh pr create`
+- Few runs: a macOS runner often takes over 10 minutes to start, or never does. Only
+  Ship (Stage 4) starts a run. A push cancels the run before it, and a push that
+  changes only docs starts one too, so push commits together
+- Build: push nothing and open no PR. No red step and no `Red:` commits for iOS,
+  whatever the `sdlc` and `simple-code` skills say. Each step still gets its tests,
+  committed with its code. The `verifier` and reviews don't report the missing `Red:`
+  commits, or that no run exists yet
+- Ship: do Stage 4 up to and including "Found problems" first, without a run and
+  without `proof.py`, and commit the fixes and the docs. Then push once and open a
+  draft PR, which starts the run
+- Read the whole run before fixing anything: every failure and every screenshot. Fix
+  it all, with the docs, and push once; that starts the retest. Repeat only if the
+  retest finds something
+- A run that got no runner has found nothing: `gh run rerun <id> --failed`, no push
+- When the run of the last commit has passed, run `proof.py`, then update the draft's
+  description and mark it ready, instead of `gh pr create`. If the default branch
+  moves after the first push, sync with `git merge origin/HEAD`, not a rebase
 - Proof: entries for iOS are `gh` commands on the run of `HEAD`; `e2e` entries are
   only for the web
 - The autopilot can't build an iOS stream: it doesn't push while it builds
