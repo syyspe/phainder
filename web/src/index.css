@@ -1,1 +1,21 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/overpass';
+
+@theme {
+  --font-sans: 'Overpass Variable', system-ui, sans-serif;
+  --color-sign: #0b4da2;
+  --color-page: #f3f6f9;
+  --color-ink: #1f2a33;
+  --color-open: #0b6b35;
+  --color-notice: #ffd23f;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-current;
+  }
+}

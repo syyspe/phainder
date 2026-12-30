@@ -43,9 +43,13 @@ macOS run on the PR has passed and its screenshots have been looked at.
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
   and one at the finish. Not decided yet for the apps: decided in the same
   plan as their `Errors:`; see the `logging` skill.
-- UI: not decided yet. The first plan that adds or reshapes UI decides the
-  visual direction and replaces this line; see the `frontend-design`
-  skill, if installed.
+- UI: Finnish road signs. The first pharmacy in the list is a large blue sign
+  with a thin white line inside its edge, and its distance is the biggest thing
+  on the page. It is the only bold element; the rest are plain rows. Colours and
+  the font (Overpass) are the theme in `web/src/index.css`. One left-aligned
+  column, built for a phone first; light colours only; no animation. Status is
+  always in words, never by colour alone. Touch targets are at least 44 px and
+  keyboard focus is visible. Sentence case and plain words
 
 ## Architecture
 

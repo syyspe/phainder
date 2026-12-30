@@ -11,8 +11,8 @@ function App() {
   const file = useLoaded(fetchPharmacyFile)
 
   return (
-    <main>
-      <h1>{texts[language].heading}</h1>
+    <main className="mx-auto max-w-160 px-4 py-6">
+      <h1 className="mb-4 text-2xl font-bold">{texts[language].heading}</h1>
       {location && file ? (
         <PharmacyList pharmacies={file.pharmacies} location={location} language={language} />
       ) : (

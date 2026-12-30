@@ -13,8 +13,13 @@ export function PharmacyList({ pharmacies, location, language }: Props) {
 
   return (
     <ol>
-      {entries.map((entry) => (
-        <PharmacyEntry key={entry.pharmacy.id} entry={entry} language={language} />
+      {entries.map((entry, index) => (
+        <PharmacyEntry
+          key={entry.pharmacy.id}
+          entry={entry}
+          isNearest={index === 0}
+          language={language}
+        />
       ))}
     </ol>
   )
