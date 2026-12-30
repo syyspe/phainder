@@ -52,9 +52,7 @@ test('keeps the old file when there are too few pharmacies', async () => {
   const outputPath = join(folder, 'pharmacies.json')
   await writeFile(outputPath, 'old')
 
-  await expect(runJob(outputPath)).rejects.toThrow(
-    'Overpass returned 699 pharmacies, fewer than the minimum of 700',
-  )
+  await expect(runJob(outputPath)).rejects.toThrow('No Overpass server gave a usable answer')
 
   expect(await readFile(outputPath, 'utf8')).toBe('old')
 })
