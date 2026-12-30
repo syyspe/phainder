@@ -31,6 +31,32 @@ test.describe('without permission for the location', () => {
   })
 })
 
+const locationFailures = { unavailable: 2, 'timed out': 3 }
+
+for (const [problem, code] of Object.entries(locationFailures)) {
+  test(`asks for the location again when it is ${problem}`, async ({ page }) => {
+    await page.addInitScript((errorCode) => {
+      navigator.geolocation.getCurrentPosition = (_onSuccess, onError, options) => {
+        document.documentElement.dataset.locationTimeout = String(options?.timeout)
+        onError?.({ code: errorCode } as GeolocationPositionError)
+      }
+    }, code)
+    await openPage(page, { pharmacies })
+    await attachScreen(page, 'location-failed')
+
+    await expect(page.getByText(locationMessage)).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-location-timeout', '15000')
+
+    await page.evaluate(() => {
+      // Uncovers the browser's own method, which the fixture gives a position.
+      Reflect.deleteProperty(navigator.geolocation, 'getCurrentPosition')
+    })
+    await page.getByRole('button', { name: 'Try again' }).click()
+
+    await expect(page.getByRole('listitem')).toHaveCount(1)
+  })
+}
+
 const badAnswers: Record<string, (route: Route) => Promise<void>> = {
   'network failure': (route) => route.abort(),
   'error status': (route) => route.fulfill({ status: 404, body: 'Not found' }),
