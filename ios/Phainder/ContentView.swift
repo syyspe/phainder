@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var wasInBackground = false
     @State private var location: Loader<UserLocation>
     @State private var file: Loader<PharmacyFile>
 
@@ -30,6 +32,19 @@ struct ContentView: View {
         .background(Color.page)
         .task { await location.load() }
         .task { await file.load() }
+        .onChange(of: scenePhase) { updateOnReturn() }
+    }
+
+    /// The user may have moved, or allowed the location in Settings. The permission prompt
+    /// only makes the app inactive, so it doesn't count as leaving.
+    private func updateOnReturn() {
+        if scenePhase == .background {
+            wasInBackground = true
+        } else if scenePhase == .active && wasInBackground {
+            wasInBackground = false
+            Task { await location.load() }
+            Task { await file.load() }
+        }
     }
 
     @ViewBuilder private var content: some View {
