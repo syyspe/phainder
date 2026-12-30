@@ -44,6 +44,8 @@ Changed or removed:
   that `npm run dev` shows real data
 - `web/playwright.config.ts` — the URL becomes
   `http://localhost:5183/phainder/`; tests open `./`
+- `web/tsconfig.node.json` — adds the Vite types, because the e2e fixture uses
+  the file's types from `src/`
 - `web/package.json`, `web/package-lock.json` — adds
   `@fontsource-variable/overpass` (OFL-1.1, served from our own site)
 - `web/e2e/nearest.spec.ts`, `web/e2e/problems.spec.ts`,
