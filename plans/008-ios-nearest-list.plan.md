@@ -145,8 +145,8 @@ No step has a `Red:` commit. Steps 1 and 2 run their tests in Docker before the 
 are first run in Stage 4. Before each commit: SwiftLint (the workflow's pinned static program),
 and `swiftc -frontend -parse` in Docker on the changed Swift files, which finds syntax errors only.
 
-1. `Measure and sort distances`: `Package.swift`, `Distance.swift`, `Nearest.swift`, and the Docker
-   command in `CLAUDE.md` — test: `DistanceTests`, `NearestTests`
+1. `Measure and sort distances`: `Package.swift`, `Distance.swift`, `Nearest.swift`, the `Pharmacy`
+   and `Address` types that it sorts, and the Docker command in `CLAUDE.md` — test: `DistanceTests`, `NearestTests`
 2. `Read the pharmacy file`: `PharmacyFile.swift` — test: `PharmacyFileTests`
 3. `Load the file and the location`: `PharmacyDownload.swift`, `LocationRequest.swift`,
    `Loader.swift`, `Sources.swift`, `Phainder-Info.plist`, `InfoPlist.strings`, and the

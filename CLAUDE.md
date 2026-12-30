@@ -31,6 +31,8 @@ screenshots have been looked at.
 - Follow a run: `gh pr checks --watch`. Why it failed:
   `gh run view <id> --log-failed`. The screenshots:
   `gh run download <id> -n ios-screenshots -D <new folder>`
+- The rules in `ios/Phainder/Rules/` are plain Swift, and are tested here, in Docker:
+  `docker run --rm -v "$PWD/ios:/ios:ro" -w /ios swift:6.3 swift test --scratch-path /tmp/build`
 - Few runs: a macOS runner often takes over 10 minutes to start, or never does. Only
   Ship (Stage 4) starts a run. A push cancels the run before it, and a push that
   changes only docs starts one too, so push commits together
