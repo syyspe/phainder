@@ -17,7 +17,9 @@ right, but two things don't work:
   The button only asks for the location again, so the same message comes back at once,
   even after the user has fixed the setting as the message told them to.
 - **The message in Edge on Windows.** It said only "Your location couldn't be found.
-  Try again in a moment.", which isn't helpful. The button itself works there.
+  Try again in a moment.", which isn't helpful: location was off in Windows, and the
+  message doesn't mention it. Edge doesn't report this as a refusal, so the page can't
+  tell it from a location that really wasn't found. The button itself works there.
 
 ## What done looks like
 
@@ -54,10 +56,9 @@ Rejected:
 
 ## Open questions
 
-- Was location on or off in Windows when Edge showed the message, and which `code` and
-  `message` does the error's `cause` have in the console? Chromium's source reports
-  location being off in Windows as a refusal, but the page took this for "not found".
-  The answer may change the text in item 3.
+- Which `code` does Edge give when location is off in Windows: unavailable (2) or timed
+  out (3)? Both get the same message, so this matters only if the plan wants to tell
+  them apart.
 - How is the language carried over the reload: in the address, or in the browser's
   session storage?
 - How is the button tested? The browser tests run in Chromium, which lets a page ask
