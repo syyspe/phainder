@@ -85,3 +85,59 @@ test.each(['Mo 17:00-09:00', 'Mo 09:00-09:00'])(
     expect(parseOpeningHours(text)).toBeNull()
   },
 )
+
+test('a later rule replaces an earlier one', () => {
+  expect(parseOpeningHours('Mo-We 10:00-18:00; Tu 09:00-17:00; We off')).toEqual({
+    ...closedWeek,
+    mon: [{ opens: '10:00', closes: '18:00' }],
+    tue: nineToFive,
+  })
+})
+
+test('a comma adds a rule', () => {
+  expect(parseOpeningHours('Mo-Tu 09:00-12:00, Tu 13:00-16:00, Sa 09:00-17:00, Su closed')).toEqual({
+    ...closedWeek,
+    mon: [{ opens: '09:00', closes: '12:00' }],
+    tue: [
+      { opens: '09:00', closes: '12:00' },
+      { opens: '13:00', closes: '16:00' },
+    ],
+    sat: nineToFive,
+  })
+})
+
+test('closes a day that a comma turns off', () => {
+  expect(parseOpeningHours('Mo-Tu 09:00-17:00, Tu off')).toEqual({ ...closedWeek, mon: nineToFive })
+})
+
+test('sorts the times of a day', () => {
+  expect(parseOpeningHours('Mo 13:00-16:00, Mo 09:00-12:00')).toEqual({
+    ...closedWeek,
+    mon: [
+      { opens: '09:00', closes: '12:00' },
+      { opens: '13:00', closes: '16:00' },
+    ],
+  })
+})
+
+test.each(['Mo 09:00-17:00; Su,PH off', 'PH,Mo 09:00-17:00', 'Mo 09:00-17:00; PH 10:00-12:00;'])(
+  'drops public holidays: %s',
+  (text) => {
+    expect(parseOpeningHours(text)).toEqual({ ...closedWeek, mon: nineToFive })
+  },
+)
+
+test('returns null when only public holidays are given', () => {
+  expect(parseOpeningHours('PH off')).toBeNull()
+})
+
+test.each(['Mo 09:00-13:00,12:00-16:00', 'Mo-Sa 09:00-18:00, Sa,Su 09:00-15:00'])(
+  'returns null when times overlap: %s',
+  (text) => {
+    expect(parseOpeningHours(text)).toBeNull()
+  },
+)
+
+test('returns null when one of several rules is not understood', () => {
+  expect(parseOpeningHours('Mo-Fr 09:00-17:00; Jul 10:00-15:00')).toBeNull()
+})
