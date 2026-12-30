@@ -1,6 +1,6 @@
 # Web app
 
-<!-- sources: web/src/App.tsx web/src/Footer.tsx web/src/LanguageSwitch.tsx web/src/Notice.tsx web/src/OldDataNotice.tsx web/src/OpeningStatus.tsx web/src/PharmacyEntry.tsx web/src/PharmacyLinks.tsx web/src/PharmacyList.tsx web/src/distance.ts web/src/index.css web/src/location.ts web/src/nearest.ts web/src/openingHours.ts web/src/pharmacyFile.ts web/src/texts.ts web/src/useLoaded.ts web/src/useNow.ts web/vite.config.ts -->
+<!-- sources: web/src/App.tsx web/src/Footer.tsx web/src/LanguageSwitch.tsx web/src/Notice.tsx web/src/OldDataNotice.tsx web/src/OpeningStatus.tsx web/src/PharmacyEntry.tsx web/src/PharmacyLinks.tsx web/src/PharmacyList.tsx web/src/device.ts web/src/distance.ts web/src/index.css web/src/location.ts web/src/nearest.ts web/src/openingHours.ts web/src/pharmacyFile.ts web/src/texts.ts web/src/useLoaded.ts web/src/useNow.ts web/vite.config.ts -->
 
 Up: [architecture](../../architecture.md) · Index: [content plan](../../content-plan.md)
 
@@ -15,8 +15,9 @@ The app doesn't send the user's position anywhere.
 | File | What it does |
 |---|---|
 | @file web/src/App.tsx | Loads the position and the file, and chooses between a message and the list |
-| @file web/src/useLoaded.ts | Loading, failed or ready, with a retry. The only place that catches errors |
-| @file web/src/location.ts | The browser's position as a promise, with a 15-second timeout |
+| @file web/src/useLoaded.ts | Loading, failed with its error, or ready, with a retry. The only place that catches errors |
+| @file web/src/location.ts | The browser's position as a promise, with a 15-second timeout; whether a failure was a refusal |
+| @file web/src/device.ts | Whether the device is an iPhone or iPad |
 | @file web/src/pharmacyFile.ts | The file's types; fetches the file and checks that it has a list |
 | @file web/src/nearest.ts | Sorts by distance, picks the entries, counts unknown hours |
 | @file web/src/distance.ts | Straight-line distance and its rounded text |
@@ -69,9 +70,11 @@ TypeScript reports a language that lacks it.
 
 | What fails | What the page shows |
 |---|---|
-| The position is refused, unavailable or times out | The location message and "Try again" |
+| The position is refused on an iPhone or iPad | That it isn't allowed, the place in the phone's settings, and "Try again" |
+| The position is refused on another device | That it isn't allowed, to allow it in the browser's and the device's settings, and "Try again" |
+| The position is unavailable or times out, or the browser has no geolocation | That it couldn't be found, and "Try again" |
 | The file can't be reached, has an error status, isn't JSON or has no list | The file message and "Try again" |
-| Both | The location message first |
+| Both the position and the file | The location message first |
 | The data is more than 7 days old | A warning above the list, which still shows |
 
 `useLoaded` writes one `console.error` per failure, and nothing else logs. Other
@@ -92,4 +95,9 @@ never shows.
 - **In development each load runs twice**, because of React's `StrictMode`, so a
   failure is logged twice.
 - **A browser that has been told no** may not ask for the position again. The
-  message therefore mentions the browser's settings.
+  message for a refusal therefore names the settings to change.
+- **iOS has its own setting for the location**, under Location Services, with
+  an entry for Safari Websites and one for each other browser. The message for an
+  iPhone or iPad covers them all, because the app doesn't detect the browser.
+- **Safari on an iPad can present itself as a Mac.** `isIphoneOrIpad` takes a
+  "Mac" with more than one touch point for an iPad.
