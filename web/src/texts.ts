@@ -50,3 +50,7 @@ const en: Texts = {
 }
 
 export const texts: Record<Language, Texts> = { en }
+
+export function startingLanguage(_browserLanguage: string): string {
+  return 'en'
+}
