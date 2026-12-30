@@ -8,7 +8,10 @@ let folder: string
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), 'pharmacy-data-'))
-  vi.useFakeTimers({ now: new Date('2026-12-30T03:23:41.000Z'), toFake: ['Date'] })
+  vi.useFakeTimers({
+    now: new Date('2026-12-30T03:23:41.000Z'),
+    toFake: ['Date', 'setTimeout', 'clearTimeout'],
+  })
 })
 
 afterEach(async () => {
@@ -65,7 +68,9 @@ test('reports the server that was used and why the first one failed', async () =
 
   await expect(runJob(join(folder, 'pharmacies.json'))).resolves.toMatchObject({
     server: 'VK Maps',
-    failures: [expect.objectContaining({ message: 'Private.coffee answered with status 504' })],
+    failures: [
+      new Error('Round 1', { cause: new Error('Private.coffee answered with status 504') }),
+    ],
   })
 })
 
@@ -74,7 +79,11 @@ test('keeps the old file when there are too few pharmacies', async () => {
   const outputPath = join(folder, 'pharmacies.json')
   await writeFile(outputPath, 'old')
 
-  await expect(runJob(outputPath)).rejects.toThrow('No Overpass server gave a usable answer')
+  const expectation = expect(runJob(outputPath)).rejects.toThrow(
+    'No Overpass server gave a usable answer',
+  )
+  await vi.advanceTimersByTimeAsync(60_000)
+  await expectation
 
   expect(await readFile(outputPath, 'utf8')).toBe('old')
 })

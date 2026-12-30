@@ -1,6 +1,6 @@
 # Pharmacy data
 
-<!-- sources: data/src/main.ts data/src/job.ts data/src/overpass.ts data/src/pharmacy.ts data/src/openingHours.ts data/package.json .github/workflows/pages.yml -->
+<!-- sources: data/src/main.ts data/src/job.ts data/src/overpass.ts data/src/pharmacy.ts data/src/openingHours.ts data/src/checkAge.ts data/package.json .github/workflows/pages.yml -->
 
 Up: [architecture](../../architecture.md)
 
@@ -101,20 +101,28 @@ understands. Everything else is `null`, never a guess.
    `amenity=pharmacy` in Finland, and returns the first good answer. See
    [The servers](#the-servers).
 2. `runJob` in @file data/src/job.ts runs these steps, and
-   returns the counts, the server's name and the errors of any server that failed.
+   returns the counts, the server's name and the error of each failed try.
 3. `toPharmacy` in @file data/src/pharmacy.ts converts each one. Phone and website
    fall back to the `contact:` tags. A website that isn't a single `http` or
    `https` address is left out.
 4. The file is written last, so a run that fails a check keeps the old one.
 
-Only `main.ts` handles a failed run: it logs the error once and exits 1. Logs are
-JSON lines on stderr, and `LOG_LEVEL` sets the level:
+Only `main.ts` handles a failed run: it logs the error once. The exit code says what
+went wrong, and [the workflow](#publishing) uses it:
+
+| Exit code | Meaning |
+|---|---|
+| 0 | A new file was written |
+| 75 | No server gave a good answer. It can work later |
+| 1 | Anything else, such as a bug or an invalid query |
+
+Logs are JSON lines on stderr, and `LOG_LEVEL` sets the level:
 
 - **A good run** ends with a line that has the server, the number of pharmacies and
-  the number of unknown hours. If the first server failed, a warning before it says
-  why.
+  the number of unknown hours. Before it, there is one warning for each failed try,
+  with its round and the reason.
 - **A failed run** ends with one error. If no server gave a good answer, its
-  `aggregateErrors` has each server's error.
+  `aggregateErrors` has the error of each try, with its round.
 
 ### The servers
 
@@ -123,18 +131,23 @@ They are asked in this order:
 1. Private.coffee: `https://overpass.private.coffee/api/interpreter`
 2. VK Maps: `https://maps.vk.com/osm/tools/overpass/api/interpreter`
 
-The second is asked only if the first gives no good answer. These all count as
-that:
+The second is asked only if the first gives no good answer. If neither does, the job
+waits 30 seconds and asks both again. There are at most three rounds, and the first
+good answer ends the run. These all count as no good answer:
 
 - no connection, or one that breaks off
-- no complete answer in 120 seconds
+- no complete answer in 60 seconds
 - an error status; 504 often means that the server is too busy
 - a body that isn't JSON, or has no list of elements
 - a `remark`, which is how Overpass reports a query that timed out, with status 200
 - fewer than 700 pharmacies, because the answer is then probably incomplete
 
-No server is asked twice in a run. Both can be too busy at once; the run then fails,
-and the next day's run tries again.
+Status 400 is different: it means that our query is invalid. The run then fails at
+once, and no other server is asked.
+
+There is no shorter limit for the start of an answer. The servers send their headers
+only when the answer is almost complete, which can take over 30 seconds, so such a
+limit would cut off good answers.
 
 `overpass-api.de` isn't used, because its policy doesn't allow this kind of use.
 Each request names the project and the repo's address in its `User-Agent`.
@@ -143,18 +156,37 @@ Each request names the project and the repo's address in its `User-Agent`.
 
 A repo has one GitHub Pages site, and each deploy replaces all of it. So
 @file .github/workflows/pages.yml publishes the [web app](../web-app/README.md)
-and the file together: every day at 03:23 UTC, and when `web/`, `data/` or the
-workflow changes on `master`. Every run does the same:
+and the file together. Only some runs fetch new data:
+
+| Started by | Pharmacy file |
+|---|---|
+| The schedule, every day at 03:23 UTC | Fetched |
+| Hand: `gh workflow run pages.yml` | Fetched |
+| A change in `web/` or the workflow on `master` | The one already published |
+
+A change in `data/` starts no run. It takes effect the next night, or when a run is
+started by hand.
+
+Each run has these steps:
 
 1. It builds the web app. If that fails, nothing is deployed.
-2. It runs the job, for 5 minutes at most.
-3. If the job failed, it downloads the published file and uses that. If the
-   download fails too, nothing is deployed and the site stays as it was.
+2. Unless a push started it, it runs the job, for 10 minutes at most.
+3. If there is no new file, it downloads the published one and uses that. If the
+   download fails, nothing is deployed and the site stays as it was.
 4. It deploys the app and the file.
-5. If the job failed, the run ends as failed, although the app was published.
-   That is how a failing job gets noticed.
+5. If the job failed, it decides whether the run fails too. The app is published
+   either way:
+   - **Exit code 75:** @file data/src/checkAge.ts checks the age of the published
+     file. The run passes with a warning that gives the age, if the file will still
+     be at most 7 days old 26 hours from now. That is the next daily run, plus 2 hours
+     for a late start and the run itself. Otherwise the run fails, before the web app
+     starts to warn about old data.
+   - **Anything else,** such as a bug, a failed install or a step that ran out of
+     time: the run fails, whatever the file's age.
 
-- **Starting it by hand:** `gh workflow run pages.yml`.
+So a passed run doesn't prove that the data is fresh. `fetchedAt` in the published
+file does, and the job's log names the server.
+
 - **Pages must be enabled** for the repo, with GitHub Actions as its source.
 - **GitHub turns off the schedule** in a public repo after 60 days without
   activity. The file then stays up but gets old, which `fetchedAt` shows. Turn

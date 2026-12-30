@@ -5,8 +5,10 @@ name: Pages
 #   https://syyspe.github.io/phainder/
 #   https://syyspe.github.io/phainder/pharmacies.json
 #
-# If the data job fails, the app is deployed with the file that is already
-# published, and the run is marked as failed at the end.
+# A push publishes the app with the pharmacy file that is already published. The
+# daily run, and one started by hand, fetch a new file. If that fails, the app is
+# deployed with the earlier file, and the run is marked as failed at the end, unless
+# only the Overpass servers failed and the earlier file is recent enough.
 #
 # Requires GitHub Pages with GitHub Actions as its source (Settings → Pages).
 
@@ -15,7 +17,6 @@ on:
     branches: [master]
     paths:
       - 'web/**'
-      - 'data/**'
       - '.github/workflows/pages.yml'
   schedule:
     - cron: '23 3 * * *' # UTC
@@ -32,7 +33,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -48,12 +49,19 @@ jobs:
 
       - name: Fetch the pharmacies
         id: data
+        if: github.event_name != 'push'
         continue-on-error: true
-        timeout-minutes: 5
-        run: npm --prefix data ci --omit=dev && npm --prefix data start
+        timeout-minutes: 10
+        run: |
+          npm --prefix data ci --omit=dev
+          npm --prefix data start || {
+            code=$?
+            echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+            exit "$code"
+          }
 
-      - name: Fall back to the published pharmacies
-        if: steps.data.outcome == 'failure'
+      - name: Use the published pharmacies
+        if: steps.data.outcome != 'success'
         run: >-
           curl --fail --silent --show-error --retry 3
           --create-dirs --output data/dist/pharmacies.json
@@ -69,8 +77,13 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-      - name: Report that the pharmacies are not fresh
-        if: steps.data.outcome == 'failure'
+      # The job exits 75 when no Overpass server gave a usable answer: data/src/main.ts.
+      - name: Report a failure of the job
+        if: steps.data.outcome == 'failure' && steps.data.outputs.exit-code != '75'
         run: |
-          echo '::error::The data job failed, so the app was published with the earlier pharmacy file.'
+          echo '::error::The data job failed for another reason than the Overpass servers, so the app was published with the earlier pharmacy file.'
           exit 1
+
+      - name: Check the age of the earlier pharmacies
+        if: steps.data.outcome == 'failure' && steps.data.outputs.exit-code == '75'
+        run: npm --prefix data run --silent check-age

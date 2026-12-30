@@ -39,7 +39,8 @@ a manifest, build config or CI file adds or removes one.
 | `web/vite.config.ts` | `web/package.json` (`dev`, `build`, `preview`, `test`) | Dev server, production build, unit tests |
 | `web/playwright.config.ts` | `web/package.json` (`test:e2e`) | Browser tests, with their own dev server |
 | `data/src/main.ts` | `data/package.json` (`start`) | The data job |
-| `.github/workflows/pages.yml` | itself: a push to `master`, daily, or by hand | Builds the web app, runs the data job and publishes both |
+| `data/src/checkAge.ts` | `data/package.json` (`check-age`) | The check of the published file's age, when no server answered |
+| `.github/workflows/pages.yml` | itself: a push to `master`, daily, or by hand | Builds the web app and publishes it with the pharmacy file. Runs the data job first, except after a push |
 
 ## Index
 
