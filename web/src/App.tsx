@@ -1,24 +1,34 @@
+import type { Position } from './distance.ts'
+import { Footer } from './Footer.tsx'
 import { getLocation } from './location.ts'
 import { Notice } from './Notice.tsx'
-import { fetchPharmacyFile } from './pharmacyFile.ts'
+import { OldDataNotice } from './OldDataNotice.tsx'
+import { fetchPharmacyFile, type PharmacyFile } from './pharmacyFile.ts'
 import { PharmacyList } from './PharmacyList.tsx'
 import { texts, type Language } from './texts.ts'
-import { useLoaded } from './useLoaded.ts'
+import { useLoaded, type Loaded } from './useLoaded.ts'
 
 const language: Language = 'en'
 
 function App() {
+  const location = useLoaded(getLocation)
+  const file = useLoaded(fetchPharmacyFile)
+  const fetchedAt = file.state.status === 'ready' ? file.state.value.fetchedAt : null
+
   return (
-    <main className="mx-auto max-w-160 px-4 py-6">
-      <h1 className="mb-4 text-2xl font-bold">{texts[language].heading}</h1>
-      <Content language={language} />
-    </main>
+    <div className="mx-auto max-w-160 px-4 py-6">
+      <main>
+        <h1 className="mb-4 text-2xl font-bold">{texts[language].heading}</h1>
+        <Content location={location} file={file} language={language} />
+      </main>
+      <Footer fetchedAt={fetchedAt} language={language} />
+    </div>
   )
 }
 
-function Content({ language }: { language: Language }) {
-  const location = useLoaded(getLocation)
-  const file = useLoaded(fetchPharmacyFile)
+type ContentProps = { location: Loaded<Position>; file: Loaded<PharmacyFile>; language: Language }
+
+function Content({ location, file, language }: ContentProps) {
   const text = texts[language]
 
   if (location.state.status === 'failed') {
@@ -30,12 +40,13 @@ function Content({ language }: { language: Language }) {
   if (location.state.status === 'loading' || file.state.status === 'loading') {
     return <p>{text.loading}</p>
   }
+
+  const { fetchedAt, pharmacies } = file.state.value
   return (
-    <PharmacyList
-      pharmacies={file.state.value.pharmacies}
-      location={location.state.value}
-      language={language}
-    />
+    <>
+      <OldDataNotice fetchedAt={fetchedAt} language={language} />
+      <PharmacyList pharmacies={pharmacies} location={location.state.value} language={language} />
+    </>
   )
 }
 

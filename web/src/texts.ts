@@ -18,6 +18,9 @@ type Texts = {
   fileFailed: string
   retry: string
   holidays: string
+  oldData: string
+  straightLine: string
+  fetched: (date: string) => string
 }
 
 const en: Texts = {
@@ -41,6 +44,9 @@ const en: Texts = {
     "The list of pharmacies couldn't be loaded. Check your internet connection and try again.",
   retry: 'Try again',
   holidays: 'Hours on public holidays may differ.',
+  oldData: 'This data is more than a week old, so the hours may be out of date.',
+  straightLine: 'Distances are in a straight line.',
+  fetched: (date) => `Data fetched ${date}`,
 }
 
 export const texts: Record<Language, Texts> = { en }

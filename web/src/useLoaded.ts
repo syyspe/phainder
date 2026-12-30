@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 type State<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; value: T }
 
-type Loaded<T> = { state: State<T>; retry: () => void }
+export type Loaded<T> = { state: State<T>; retry: () => void }
 
 /** The only place that catches errors: it logs each failure once, and the page shows a message. */
 export function useLoaded<T>(load: () => Promise<T>): Loaded<T> {

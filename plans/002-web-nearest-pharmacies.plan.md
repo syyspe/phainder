@@ -30,7 +30,8 @@ New, in `web/src/`, each `.ts` with its test beside it:
 - `useLoaded.ts` — hook: loading, failed or ready, with retry; the one place
   that catches errors (tested by e2e only)
 - `PharmacyList.tsx`, `PharmacyEntry.tsx`, `Notice.tsx`, `Footer.tsx`,
-  `LanguageSwitch.tsx`, `OpeningStatus.tsx`, `PharmacyLinks.tsx` — the page's parts
+  `LanguageSwitch.tsx`, `OpeningStatus.tsx`, `PharmacyLinks.tsx`,
+  `OldDataNotice.tsx` — the page's parts
 - `useNow.ts` — hook: the current time, updated every minute (tested by e2e only)
 
 Changed or removed:
@@ -49,7 +50,8 @@ Changed or removed:
   uses the file's types from `src/` and the tests run code in the page
 - `web/package.json`, `web/package-lock.json` — adds
   `@fontsource-variable/overpass` (OFL-1.1, served from our own site)
-- `web/e2e/nearest.spec.ts`, `web/e2e/status.spec.ts`, `web/e2e/problems.spec.ts`,
+- `web/e2e/nearest.spec.ts`, `web/e2e/status.spec.ts`, `web/e2e/filter.spec.ts`,
+  `web/e2e/problems.spec.ts`,
   `web/e2e/languages.spec.ts`, `web/e2e/fixture.ts` — new. The fixture answers
   the file request with `page.route`, and sets the position, the language and
   the clock
