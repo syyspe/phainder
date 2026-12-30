@@ -1,0 +1,33 @@
+# The Xcode project. XcodeGen makes ios/Phainder.xcodeproj from this file, and that
+# one isn't committed. .github/workflows/ios.yml pins the XcodeGen version.
+name: Phainder
+
+options:
+  minimumXcodeGenVersion: 2.49.1
+  bundleIdPrefix: io.github.syyspe
+  deploymentTarget:
+    iOS: "26.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGNING_ALLOWED: NO
+    TARGETED_DEVICE_FAMILY: "1" # iPhone only
+
+targets:
+  Phainder:
+    type: application
+    platform: iOS
+    sources: [Phainder]
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+
+schemes:
+  Phainder:
+    build:
+      targets:
+        Phainder: all
