@@ -72,9 +72,10 @@ Every PR gets four passes, in this order:
 Do not review, or review at reduced strictness:
 
 - Generated code: `web/package-lock.json`, `web/dist/`, `web/node_modules/`,
-  `web/test-results/`, `web/playwright-report/`
-- Already caught by lint: what oxlint reports (`web/.oxlintrc.json`). No
-  formatter is set up yet
+  `web/test-results/`, `web/playwright-report/`, `data/package-lock.json`,
+  `data/dist/`, `data/node_modules/`
+- Already caught by lint: what oxlint reports (`web/.oxlintrc.json`,
+  `data/.oxlintrc.json`). No formatter is set up yet
 
 ## Response loop
 

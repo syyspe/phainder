@@ -16,8 +16,10 @@ for the web and one for iOS, showing the same pharmacy data.
 - `ios/` — the native SwiftUI app. Not created yet. It will be built, tested
   and screenshotted in GitHub Actions on a macOS runner; that workflow isn't
   written yet either.
-- The data job — a scheduled job that will produce the pharmacy JSON file
-  from OpenStreetMap data. Not built yet; where it runs is undecided.
+- `data/` — the data job, in TypeScript, which Node runs directly. It makes the
+  pharmacy JSON file from OpenStreetMap data. A GitHub Actions workflow runs it
+  once a day and publishes the file on GitHub Pages. Details:
+  [pharmacy data](subsystems/pharmacy-data/README.md).
 
 ## Entry points
 
@@ -26,13 +28,15 @@ for the web and one for iOS, showing the same pharmacy data.
   configured by `web/vite.config.ts`.
 - **Browser tests:** `web/playwright.config.ts` starts its own dev server on
   port 5183 and runs the tests in `web/e2e/`.
+- **Data job:** `npm --prefix data start` runs `data/src/main.ts`.
 
 ## How the parts talk
 
-This is the agreed design; none of it is built yet. The apps share no code and
-never call each other, and there is no backend. The job writes one static JSON
-file and both apps read it. Opening hours are simplified in the job, so
-neither app interprets raw opening hours.
+The apps share no code and never call each other, and there is no backend. The
+job writes one static JSON file and both apps read it. Opening hours are
+simplified in the job, so neither app interprets raw opening hours.
+
+The job's side is built. Neither app reads the file yet.
 
 ## Contracts and compatibility
 

@@ -1,0 +1,132 @@
+# Pharmacy data
+
+<!-- sources: data/src/main.ts data/src/job.ts data/src/overpass.ts data/src/pharmacy.ts data/src/openingHours.ts data/package.json .github/workflows/pharmacy-data.yml -->
+
+Up: [architecture](../../architecture.md)
+
+The file of Finnish pharmacies that both apps read. The job in `data/` makes it
+from OpenStreetMap, and a GitHub Actions workflow is set to publish it once a
+day at:
+
+`https://syyspe.github.io/phainder/pharmacies.json`
+
+> **Public holidays are not in the file.** It holds regular weekly hours only,
+> so on a public holiday a pharmacy can look open when it's closed. The apps
+> should tell users so.
+
+## Format
+
+```json
+{
+  "fetchedAt": "2026-12-30T03:23:41.000Z",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "pharmacies": [
+    {
+      "id": "node/123",
+      "lat": 60.17,
+      "lon": 24.94,
+      "name": "Esimerkkiapteekki",
+      "address": { "street": "Esimerkkikatu 1", "postcode": "00100", "city": "Helsinki" },
+      "phone": "+358 9 123456",
+      "website": "https://example.fi",
+      "hours": {
+        "mon": [{ "opens": "09:00", "closes": "18:00" }],
+        "tue": [], "wed": [], "thu": [], "fri": [], "sat": [], "sun": []
+      }
+    }
+  ]
+}
+```
+
+### The file
+
+| Field | Meaning |
+|---|---|
+| `fetchedAt` | When the data was fetched, in UTC. If a run fails, the last good file stays up, so this can be older than a day |
+| `attribution`, `attributionUrl` | The text both apps must show, and the page it links to |
+| `license`, `licenseUrl` | The license of the data, which is not the code's |
+| `pharmacies` | The pharmacies, in no particular order |
+
+### A pharmacy
+
+| Field | Always there | Meaning |
+|---|---|---|
+| `id` | yes | The OpenStreetMap type and number: `node/…`, `way/…` or `relation/…` |
+| `lat`, `lon` | yes | Coordinates in degrees. For a building or an area, its center |
+| `name` | no | OpenStreetMap's main name |
+| `address` | no | `street` (with the house number), `postcode` and `city`; each can be missing |
+| `phone` | no | As written in OpenStreetMap, so the spacing varies |
+| `website` | no | One `http` or `https` address |
+| `hours` | yes | The weekly opening hours, or `null` if they are unknown |
+
+A field that OpenStreetMap has no value for is left out, not set to `null` or
+an empty text.
+
+### Opening hours
+
+- `null` means unknown: OpenStreetMap has no hours, or they don't fit a plain
+  week. Show it as unknown, not as closed.
+- Otherwise all seven days are there, `mon` to `sun`. An empty list means closed
+  that day.
+- A day can have several times, for example around a lunch break. They are in
+  order and don't overlap.
+- Times are Finnish local time, `HH:MM`. `closes` is always later than `opens`
+  and can be `"24:00"`.
+
+## How opening hours are simplified
+
+`parseOpeningHours` in @file data/src/openingHours.ts accepts only what it fully
+understands. Everything else is `null`, never a guess.
+
+- **Accepted:** `24/7`; times without days, meaning every day; single days, lists
+  and ranges, including ranges that wrap (`Su-Fr`); several times in a day; `off`
+  and `closed`.
+- **`;` between rules:** a later rule replaces an earlier one for its days.
+- **`,` before a new day and time:** adds to that day, but `off` closes it.
+- **Days that no rule mentions** are closed.
+- **Public holidays (`PH`)** are dropped. If nothing else is left, the hours are
+  unknown.
+- **Unknown:** weeks, months, dates, comments, `||`, times that overlap or run
+  past midnight, and anything unrecognised.
+
+## How the job works
+
+`npm --prefix data start` runs @file data/src/main.ts, which writes
+`data/dist/pharmacies.json`:
+
+1. `fetchElements` in @file data/src/overpass.ts asks the Overpass API for every
+   `amenity=pharmacy` in Finland. An error status, a body that isn't JSON or has
+   no list of elements, and a `remark` are all errors. A `remark` is how Overpass
+   reports a query that timed out, with status 200.
+2. `runJob` in @file data/src/job.ts stops if there are fewer than 700
+   pharmacies, because the answer is then probably incomplete.
+3. `toPharmacy` in @file data/src/pharmacy.ts converts each one. Phone and website
+   fall back to the `contact:` tags. A website that isn't a single `http` or
+   `https` address is left out.
+4. The file is written last, so a run that fails a check keeps the old one.
+
+Only `main.ts` handles errors: it logs the error once and exits 1. There is no
+retry. Logs are JSON lines on stderr, and `LOG_LEVEL` sets the level. The last
+line of a good run has the number of pharmacies and of unknown hours.
+
+## Publishing
+
+@file .github/workflows/pharmacy-data.yml runs the job every day at 03:23 UTC and
+deploys `data/dist` to GitHub Pages. If the job fails, nothing is deployed and
+the published file stays.
+
+- **Starting it by hand:** `gh workflow run pharmacy-data.yml`.
+- **Pages must be enabled** for the repo, with GitHub Actions as its source.
+- **A repo has one Pages site.** If the web app is hosted there too, the two must
+  be deployed together, or each deploy removes the other.
+- **GitHub turns off the schedule** in a public repo after 60 days without
+  activity. The file then stays up but gets old, which `fetchedAt` shows. Turn
+  the workflow on again in the Actions tab.
+
+## Changes to the format
+
+Installed iOS apps keep reading the published file, so a change may only add
+fields. A breaking change gets a new file name, and the old file stays.

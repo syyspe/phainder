@@ -2,15 +2,17 @@
 
 ## Commands
 
-All commands run from the repo root and cover the web app. Use Node 26
-(`nvm use` reads `.nvmrc`).
+All commands run from the repo root and cover the web app and the data job. Use
+Node 26 (`nvm use` reads `.nvmrc`).
 
 - Build: `npm --prefix web run build` — type-checks, then bundles to `web/dist/`
-- Test: `npm --prefix web test` — Vitest 5.1.2
-- Lint: `npm --prefix web run lint` — oxlint
+- Type check of the data job: `npm --prefix data run typecheck`; it has no build
+- Test: `npm --prefix web test && npm --prefix data test` — Vitest 5.1.2
+- Lint: `npm --prefix web run lint && npm --prefix data run lint` — oxlint
 - Format: none yet
 - E2E: `npm --prefix web run test:e2e` — Playwright 1.66.1, Chromium
 - Dev server: `npm --prefix web run dev`
+- Data job: `npm --prefix data start` — writes `data/dist/pharmacies.json`
 
 Test is the gate before a PR. E2E is slower and starts its own server; the
 verifier, Stage 4 and the autopilot run it after Test when it's set.
@@ -26,16 +28,21 @@ macOS run on the PR has passed and its screenshots have been looked at.
 
 ## Conventions
 
-- Language/runtime: web is TypeScript 7.1.2 on Node 26.15.1; iOS is Swift
+- Language/runtime: web and the data job are TypeScript 7.1.2 on Node 26.15.1,
+  which runs the job's files directly; iOS is Swift
 - Framework: web is React 19.3.1, Vite 8.4.6 and Tailwind CSS 4.3.5; iOS is
   SwiftUI
-- Unit tests sit beside the code as `web/src/**/*.test.{ts,tsx}`; browser
-  tests are `web/e2e/*.spec.ts`
-- Errors: not decided yet. The first plan that adds a boundary (an endpoint,
-  a CLI command, external I/O) decides the contract and replaces this line;
-  see the `error-handling` skill.
-- Logging: not decided yet. Decided in the same plan as `Errors:`, and
-  replaces this line; see the `logging` skill.
+- Unit tests sit beside the code as `web/src/**/*.test.{ts,tsx}` and
+  `data/src/*.test.ts`; browser tests are `web/e2e/*.spec.ts`
+- Errors: in the data job, code throws a plain `Error` with a specific message
+  and keeps the `cause`. `data/src/main.ts` is the only place that handles
+  them: it logs the error once, with its stack, and exits 1; success exits 0.
+  Not decided yet for the apps: the first plan that adds a boundary to one
+  decides its contract; see the `error-handling` skill.
+- Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
+  to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
+  and one at the finish. Not decided yet for the apps: decided in the same
+  plan as their `Errors:`; see the `logging` skill.
 - UI: not decided yet. The first plan that adds or reshapes UI decides the
   visual direction and replaces this line; see the `frontend-design`
   skill, if installed.
@@ -45,8 +52,10 @@ macOS run on the PR has passed and its screenshots have been looked at.
 - `web/` — the web app: code in `src/`, browser tests in `e2e/`, static files
   in `public/`
 - `ios/` — the native SwiftUI app; not created yet
+- `data/` — the data job: fetches the pharmacies from OpenStreetMap and writes
+  the JSON file both apps read
 - The two apps share no code, and there is no backend. Both read one static
-  JSON file of pharmacies, which a scheduled job produces (not built yet)
+  JSON file of pharmacies, which the job in `data/` produces
 - The JSON file is generated: only the job writes it, never edit it by hand.
   Opening hours are simplified in the job, not in the apps
 - The pharmacy data comes from OpenStreetMap under ODbL 1.0, not the repo's MIT
