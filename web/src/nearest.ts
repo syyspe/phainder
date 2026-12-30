@@ -8,3 +8,7 @@ export function sortByDistance(pharmacies: Pharmacy[], from: Position): NearbyPh
     .map((pharmacy) => ({ pharmacy, meters: distanceInMeters(from, pharmacy) }))
     .toSorted((a, b) => a.meters - b.meters)
 }
+
+export function countUnknownHours(_sorted: NearbyPharmacy[]): number {
+  return 0
+}
