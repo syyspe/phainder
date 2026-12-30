@@ -182,3 +182,12 @@ test('rejects with both errors when both servers fail', async () => {
     ],
   })
 })
+
+test('rejects at once when a server says that the query is invalid', async () => {
+  const fetchStub = stubServers(answer('parse error', 400), goodAnswer)
+
+  await expect(fetchElements()).rejects.toThrow(
+    'Private.coffee says that the query is invalid (status 400)',
+  )
+  expect(fetchStub).toHaveBeenCalledOnce()
+})
