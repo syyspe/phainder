@@ -42,7 +42,8 @@ const en: Texts = {
   leftOut: (count) =>
     `Left out of the 10 nearest because their hours are unknown: ${count}`,
   noneOpen: 'No pharmacy with known hours is open now.',
-  locationNotFound: "Your location couldn't be found. Try again in a moment.",
+  locationNotFound:
+    "Your location couldn't be found. Check that location is on in your device's settings, and try again.",
   locationRefused:
     "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
   locationRefusedIos:
@@ -71,7 +72,8 @@ const fi: Texts = {
   leftOut: (count) =>
     `10 lähimmästä jätetty pois, koska aukioloajat eivät ole tiedossa: ${count}`,
   noneOpen: 'Yksikään apteekki, jonka aukioloajat tiedetään, ei ole nyt avoinna.',
-  locationNotFound: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
+  locationNotFound:
+    'Sijaintiasi ei löytynyt. Tarkista, että sijainti on käytössä laitteen asetuksissa, ja yritä uudelleen.',
   locationRefused:
     'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
   locationRefusedIos:
@@ -99,7 +101,8 @@ const sv: Texts = {
   leftOut: (count) =>
     `Utelämnade bland de 10 närmaste eftersom öppettiderna är okända: ${count}`,
   noneOpen: 'Inget apotek med kända öppettider är öppet nu.',
-  locationNotFound: 'Din plats kunde inte hittas. Försök igen om en stund.',
+  locationNotFound:
+    'Din plats kunde inte hittas. Kontrollera att platstjänster är på i enhetens inställningar och försök igen.',
   locationRefused:
     'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
   locationRefusedIos:

@@ -7,9 +7,9 @@ const fileMessage = "The list of pharmacies couldn't be loaded."
 type Messages = { fi: string; sv: string; en: string }
 
 const notFoundMessages: Messages = {
-  fi: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
-  sv: 'Din plats kunde inte hittas. Försök igen om en stund.',
-  en: "Your location couldn't be found. Try again in a moment.",
+  fi: 'Sijaintiasi ei löytynyt. Tarkista, että sijainti on käytössä laitteen asetuksissa, ja yritä uudelleen.',
+  sv: 'Din plats kunde inte hittas. Kontrollera att platstjänster är på i enhetens inställningar och försök igen.',
+  en: "Your location couldn't be found. Check that location is on in your device's settings, and try again.",
 }
 
 const refusedMessages: Messages = {
@@ -38,20 +38,44 @@ async function expectLocationMessages(page: Page, screen: string, messages: Mess
   }
 }
 
+/** Acts like WebKit, which keeps a refusal until the page is reloaded. */
+async function keepRefusalUntilReload(page: Page) {
+  await page.addInitScript(() => {
+    const { geolocation } = navigator
+    const askBrowser = geolocation.getCurrentPosition.bind(geolocation)
+    let refusal: GeolocationPositionError | undefined
+
+    geolocation.getCurrentPosition = (onSuccess, onError, options) => {
+      if (refusal) {
+        onError?.(refusal)
+        return
+      }
+      const onFailure = (error: GeolocationPositionError) => {
+        if (error.code === error.PERMISSION_DENIED) refusal = error
+        onError?.(error)
+      }
+      askBrowser(onSuccess, onFailure, options)
+    }
+  })
+}
+
 test.describe('without permission for the location', () => {
   test.use({ permissions: [] })
 
   test('asks for the location again', async ({ context, page }) => {
+    await keepRefusalUntilReload(page)
     await openPage(page, { pharmacies })
 
     await expectLocationMessages(page, 'location-refused', refusedMessages)
 
+    await page.getByRole('button', { name: 'Svenska' }).click()
     await context.grantPermissions(['geolocation'])
-    await page.getByRole('button', { name: 'Try again' }).click()
-    await attachScreen(page, 'location-allowed')
+    await page.getByRole('button', { name: 'Försök igen' }).click()
 
     await expect(page.getByRole('listitem')).toHaveCount(1)
+    await attachScreen(page, 'location-allowed')
     await expect(page.getByRole('alert')).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Närmaste apotek')
   })
 
   test('shows the location message first when both fail', async ({ page }) => {
@@ -145,10 +169,15 @@ for (const [problem, answer] of Object.entries(badAnswers)) {
     expect(loggedFailures).toHaveLength(2)
 
     await page.route('**/pharmacies.json', answerWithFile({ pharmacies }))
+    await page.evaluate(() => {
+      // A reload would clear this mark.
+      document.documentElement.dataset.sameDocument = 'true'
+    })
     await page.getByRole('button', { name: 'Try again' }).click()
     await attachScreen(page, 'file-loaded')
 
     await expect(page.getByRole('listitem')).toHaveCount(1)
+    await expect(page.locator('html')).toHaveAttribute('data-same-document', 'true')
   })
 }
 

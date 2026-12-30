@@ -39,3 +39,15 @@ test('switches language', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
   await expect(page).toHaveTitle('Närmaste apotek')
 })
+
+test('keeps the chosen language over a reload', async ({ page }) => {
+  await openPage(page, { pharmacies })
+  await page.getByRole('button', { name: 'Suomi' }).click()
+
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+  await attachScreen(page, 'language-after-reload')
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lähimmät apteekit')
+  await expect(page.getByRole('button', { name: 'Suomi' })).toHaveAttribute('aria-pressed', 'true')
+})
