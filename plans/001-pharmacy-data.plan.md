@@ -118,10 +118,12 @@ The root `.gitignore` already covers `data/dist/` and `data/node_modules/`.
    `returns null when times overlap`
 4. `Convert a pharmacy`: ID, coordinates (`center` for ways and relations),
    name, address, phone and website, with `contact:phone` and
-   `contact:website` as fallbacks, and the hours. A website that isn't an
-   `http` or `https` URL is left out — test: `pharmacy.test.ts`:
+   `contact:website` as fallbacks, and the hours. A website that isn't one
+   `http` or `https` URL is left out, and so are several joined with `;` — test: `pharmacy.test.ts`:
    `converts a node with every field`, `uses the center of a way`,
-   `leaves out what is missing`, `leaves out a website that is not a web
+   `uses the contact tags when the main ones are missing`,
+   `leaves out what is missing`, `leaves out the missing parts of an address`,
+   `leaves out a website that is not a web
    address`, `gives null hours when they are missing`
 5. `Fetch from Overpass`: POST the query for `amenity=pharmacy` in Finland
    (`area["ISO3166-1"="FI"]`, `nwr`, `out center tags`) and check the response —
