@@ -74,5 +74,8 @@ They run one after the other: 008, 009 and 010 change the same screen.
   version (2026-12-30)
 - The language is chosen in iOS, not in the app — it is the usual way on iOS and
   needs no code; a switch as on the web was rejected (2026-12-30)
+- No red step on iOS: the tests are committed with the code, and the first run is when
+  the draft PR is opened — macOS runners are too slow to get for a run that is meant
+  to fail; `CLAUDE.md` has the rule (2026-12-30)
 - Directions open Apple Maps — it needs no other app; Google Maps, as on the web,
   was rejected (2026-12-30)

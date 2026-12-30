@@ -93,10 +93,9 @@ written yet:
   screenshots have been looked at.
 - Follow it: `gh pr checks --watch`; why it failed: `gh run view <id> --log-failed`; the
   screenshots: `gh run download <id> -n ios-screenshots -D <new folder>`.
-- Build: open a draft PR once the first commit is there. macOS runners are slow to
-  start, so use few runs: push the `Red:` commits of several steps together and wait for one
-  run to fail on every new test; then push their code together and wait for it to pass. A
-  push cancels the run before it, and one that changes only docs starts a run too.
+- Build: no red step for the iOS streams after this one. The tests are committed with the
+  code, and the first run is when the draft PR is opened; fixes are pushed together. A push
+  cancels the run before it, and one that changes only docs starts a run too.
 - Ship: the branch is already published, so sync with `git merge origin/HEAD`, not a
   rebase. Push and wait for the run before `proof.py`. Then update the draft's description
   and mark it ready, instead of `gh pr create`.
@@ -149,6 +148,8 @@ Decided by the user on 2026-12-30:
 - An early draft PR for the red runs; iOS streams aren't run by the autopilot.
 - As few macOS runs as possible — a runner can take over 10 minutes to start, for a job of
   one minute. Decided during the build.
+- No red step for the iOS streams after this one, for the same reason. Decided during the build,
+  after this stream's red run.
 
 Decided by this plan:
 

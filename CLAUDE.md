@@ -34,9 +34,12 @@ screenshots have been looked at.
 - Few runs: a macOS runner can take over 10 minutes to start. A push cancels the
   run before it, and a push that changes only docs starts one too, so push
   commits together
-- Build: open a draft PR once the first commit is there. Push the `Red:` commits
-  of several steps together and wait for one run to fail on every new test. Then
-  push their code together and wait for it to pass
+- Build: no red step and no `Red:` commits for iOS, whatever the `sdlc` and
+  `simple-code` skills say. Each step still gets its tests, committed with its code.
+  Push nothing until every step is committed; then open the draft PR, which starts
+  one run. Fix everything that run finds, push the fixes together, and run again only
+  if there were any. The `verifier` and reviews don't report the missing `Red:`
+  commits
 - Ship: the branch is already published, so sync with `git merge origin/HEAD`, not
   a rebase. Push and wait for the run before `proof.py`. Then update the draft's
   description and mark it ready, instead of `gh pr create`
