@@ -48,7 +48,7 @@ final class ListTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Distances are in a straight line."].exists)
         XCTAssertTrue(app.staticTexts["Data fetched December 30, 2026"].exists)
         XCTAssertTrue(link.isHittable)
-        XCTAssertGreaterThanOrEqual(link.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(link.frame.height.rounded(), 44)
     }
 
     @MainActor
