@@ -58,3 +58,21 @@ for (const [problem, answer] of Object.entries(badAnswers)) {
     await expect(page.getByRole('listitem')).toHaveCount(1)
   })
 }
+
+const oldDataMessage = 'This data is more than a week old'
+
+test('warns about old data', async ({ page }) => {
+  await openPage(page, { pharmacies, fetchedAt: '2026-12-23T09:59:00Z' })
+  await attachScreen(page, 'old-data')
+
+  await expect(page.getByText(oldDataMessage)).toBeVisible()
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+})
+
+test('does not warn about data from the past week', async ({ page }) => {
+  await openPage(page, { pharmacies, fetchedAt: '2026-12-23T10:30:00Z' })
+  await attachScreen(page, 'week-old-data')
+
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByText(oldDataMessage)).toBeHidden()
+})

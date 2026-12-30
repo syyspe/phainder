@@ -59,3 +59,16 @@ test('links to directions and the phone', async ({ page }) => {
   await expect(call).toHaveAttribute('href', 'tel:+3589123456')
   await expect(entries.nth(1).getByRole('link')).toHaveText(['Directions'])
 })
+
+test('credits OpenStreetMap', async ({ page }) => {
+  await openPage(page, { pharmacies: [pharmacyAt(1)] })
+  await attachScreen(page, 'credits')
+
+  const footer = page.getByRole('contentinfo')
+  await expect(footer.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute(
+    'href',
+    'https://www.openstreetmap.org/copyright',
+  )
+  await expect(footer).toContainText('Data fetched December 30, 2026')
+  await expect(footer).toContainText('Distances are in a straight line.')
+})
