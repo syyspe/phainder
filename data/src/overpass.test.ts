@@ -9,11 +9,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function stubServers(first: Answer, second: Answer) {
-  const fetchStub = vi
-    .fn<typeof fetch>()
-    .mockImplementationOnce(first)
-    .mockImplementationOnce(second)
+/** The answers are given in the order of the requests, whichever server is asked. */
+function stubServers(...answers: Answer[]) {
+  const fetchStub = vi.fn<typeof fetch>()
+  for (const answer of answers) fetchStub.mockImplementationOnce(answer)
   vi.stubGlobal('fetch', fetchStub)
   return fetchStub
 }
@@ -28,6 +27,11 @@ function pharmacies(count: number) {
 
 const goodBody = JSON.stringify({ elements: pharmacies(700) })
 const goodAnswer = answer(goodBody)
+const busy = answer('Too busy', 504)
+
+function failure(round: number, message: string, cause?: unknown) {
+  return new Error(`Round ${round}`, { cause: new Error(message, cause ? { cause } : undefined) })
+}
 
 test('returns the elements from the first server without asking the second', async () => {
   const fetchStub = stubServers(goodAnswer, goodAnswer)
@@ -58,7 +62,7 @@ test('asks the second server when the first cannot be reached', async () => {
   await expect(fetchElements()).resolves.toEqual({
     server: 'VK Maps',
     elements: pharmacies(700),
-    failures: [new Error('Could not reach Private.coffee', { cause })],
+    failures: [failure(1, 'Could not reach Private.coffee', cause)],
   })
   expect(fetchStub.mock.calls[1][0]).toBe(
     'https://maps.vk.com/osm/tools/overpass/api/interpreter',
@@ -91,7 +95,12 @@ test.each([
     await expect(fetchElements()).resolves.toEqual({
       server: 'VK Maps',
       elements: pharmacies(700),
-      failures: [expect.objectContaining({ message })],
+      failures: [
+        expect.objectContaining({
+          message: 'Round 1',
+          cause: expect.objectContaining({ message }),
+        }),
+      ],
     })
   },
 )
@@ -113,7 +122,7 @@ test('asks the second server when the first does not start to answer in 10 secon
   const cause = new Error('No answer started within 10 seconds')
   await expect(result).resolves.toMatchObject({
     server: 'VK Maps',
-    failures: [new Error('Could not reach Private.coffee', { cause })],
+    failures: [failure(1, 'Could not reach Private.coffee', cause)],
   })
 })
 
@@ -145,7 +154,7 @@ test('gives each server 60 seconds for the whole answer', async () => {
     .spyOn(AbortSignal, 'timeout')
     .mockReturnValueOnce(limits[0].signal)
     .mockReturnValueOnce(limits[1].signal)
-  const fetchStub = stubServers(answer('Too busy', 504), goodAnswer)
+  const fetchStub = stubServers(busy, goodAnswer)
 
   await fetchElements()
 
@@ -164,22 +173,48 @@ test('asks the second server when the first breaks off its answer', async () => 
   await expect(fetchElements()).resolves.toEqual({
     server: 'VK Maps',
     elements: pharmacies(700),
-    failures: [new Error('Could not reach Private.coffee', { cause })],
+    failures: [failure(1, 'Could not reach Private.coffee', cause)],
   })
 })
 
-test('rejects with both errors when both servers fail', async () => {
-  stubServers(answer('Too busy', 504), answer('Too many requests', 429))
+test('asks both servers again after 30 seconds', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const fetchStub = stubServers(busy, busy, busy, goodAnswer)
 
-  const error = await fetchElements().catch((err: unknown) => err)
+  const result = fetchElements()
+  const expectation = expect(result).resolves.toEqual({
+    server: 'VK Maps',
+    elements: pharmacies(700),
+    failures: [
+      failure(1, 'Private.coffee answered with status 504'),
+      failure(1, 'VK Maps answered with status 504'),
+      failure(2, 'Private.coffee answered with status 504'),
+    ],
+  })
+  await vi.advanceTimersByTimeAsync(29_999)
+  expect(fetchStub).toHaveBeenCalledTimes(2)
+  await vi.advanceTimersByTimeAsync(1)
+
+  await expectation
+  expect(fetchStub).toHaveBeenCalledTimes(4)
+})
+
+test('rejects with the errors of all three rounds', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const tooMany = answer('Too many requests', 429)
+  stubServers(busy, tooMany, busy, tooMany, busy, tooMany)
+
+  const result = fetchElements().catch((err: unknown) => err)
+  await vi.advanceTimersByTimeAsync(60_000)
+  const error = await result
 
   expect(error).toBeInstanceOf(AggregateError)
   expect(error).toMatchObject({
     message: 'No Overpass server gave a usable answer',
-    errors: [
-      expect.objectContaining({ message: 'Private.coffee answered with status 504' }),
-      expect.objectContaining({ message: 'VK Maps answered with status 429' }),
-    ],
+    errors: [1, 2, 3].flatMap((round) => [
+      failure(round, 'Private.coffee answered with status 504'),
+      failure(round, 'VK Maps answered with status 429'),
+    ]),
   })
 })
 
