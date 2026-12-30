@@ -105,42 +105,15 @@ test.each([
   },
 )
 
-test('asks the second server when the first does not start to answer in 10 seconds', async () => {
+// The servers send their headers only when the answer is almost complete.
+test('waits for an answer that starts late', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const noAnswer: Answer = (_url, init) =>
-    new Promise((_resolve, reject) => {
+  const lateAnswer: Answer = (_url, init) =>
+    new Promise((resolve, reject) => {
       init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+      setTimeout(() => resolve(new Response(goodBody)), 45_000)
     })
-  const fetchStub = stubServers(noAnswer, goodAnswer)
-
-  const result = fetchElements()
-  await vi.advanceTimersByTimeAsync(9_999)
-  expect(fetchStub).toHaveBeenCalledTimes(1)
-  await vi.advanceTimersByTimeAsync(1)
-  expect(fetchStub).toHaveBeenCalledTimes(2)
-
-  const cause = new Error('No answer started within 10 seconds')
-  await expect(result).resolves.toMatchObject({
-    server: 'VK Maps',
-    failures: [failure(1, 'Could not reach Private.coffee', cause)],
-  })
-})
-
-test('does not cut off an answer that started in time', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const slowAnswer: Answer = async (_url, init) => {
-    const body = new ReadableStream({
-      start(controller) {
-        init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason))
-        setTimeout(() => {
-          controller.enqueue(new TextEncoder().encode(goodBody))
-          controller.close()
-        }, 45_000)
-      },
-    })
-    return new Response(body)
-  }
-  stubServers(slowAnswer, goodAnswer)
+  stubServers(lateAnswer, goodAnswer)
 
   const result = fetchElements()
   await vi.advanceTimersByTimeAsync(45_000)
