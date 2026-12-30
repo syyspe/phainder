@@ -1,120 +1,58 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import type { Position } from './distance.ts'
+import { Footer } from './Footer.tsx'
+import { LanguageSwitch } from './LanguageSwitch.tsx'
+import { getLocation } from './location.ts'
+import { Notice } from './Notice.tsx'
+import { OldDataNotice } from './OldDataNotice.tsx'
+import { fetchPharmacyFile, type PharmacyFile } from './pharmacyFile.ts'
+import { PharmacyList } from './PharmacyList.tsx'
+import { startingLanguage, texts, type Language } from './texts.ts'
+import { useLoaded, type Loaded } from './useLoaded.ts'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [language, setLanguage] = useState(() => startingLanguage(navigator.language))
+  const location = useLoaded(getLocation)
+  const file = useLoaded(fetchPharmacyFile)
+  const fetchedAt = file.state.status === 'ready' ? file.state.value.fetchedAt : null
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.title = texts[language].heading
+  }, [language])
 
   return (
+    <div className="mx-auto max-w-160 px-4 pt-3 pb-6">
+      <LanguageSwitch language={language} onChange={setLanguage} />
+      <main>
+        <h1 className="mb-4 text-2xl font-bold">{texts[language].heading}</h1>
+        <Content location={location} file={file} language={language} />
+      </main>
+      <Footer fetchedAt={fetchedAt} language={language} />
+    </div>
+  )
+}
+
+type ContentProps = { location: Loaded<Position>; file: Loaded<PharmacyFile>; language: Language }
+
+function Content({ location, file, language }: ContentProps) {
+  const text = texts[language]
+
+  if (location.state.status === 'failed') {
+    return <Notice message={text.noLocation} onRetry={location.retry} language={language} />
+  }
+  if (file.state.status === 'failed') {
+    return <Notice message={text.fileFailed} onRetry={file.retry} language={language} />
+  }
+  if (location.state.status === 'loading' || file.state.status === 'loading') {
+    return <p>{text.loading}</p>
+  }
+
+  const { fetchedAt, pharmacies } = file.state.value
+  return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <OldDataNotice fetchedAt={fetchedAt} language={language} />
+      <PharmacyList pharmacies={pharmacies} location={location.state.value} language={language} />
     </>
   )
 }

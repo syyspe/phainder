@@ -1,18 +1,18 @@
 # Pharmacy data
 
-<!-- sources: data/src/main.ts data/src/job.ts data/src/overpass.ts data/src/pharmacy.ts data/src/openingHours.ts data/package.json .github/workflows/pharmacy-data.yml -->
+<!-- sources: data/src/main.ts data/src/job.ts data/src/overpass.ts data/src/pharmacy.ts data/src/openingHours.ts data/package.json .github/workflows/pages.yml -->
 
 Up: [architecture](../../architecture.md)
 
 The file of Finnish pharmacies that both apps read. The job in `data/` makes it
-from OpenStreetMap, and a GitHub Actions workflow is set to publish it once a
-day at:
+from OpenStreetMap, and a GitHub Actions workflow publishes it every day
+at:
 
 `https://syyspe.github.io/phainder/pharmacies.json`
 
 > **Public holidays are not in the file.** It holds regular weekly hours only,
 > so on a public holiday a pharmacy can look open when it's closed. The apps
-> should tell users so.
+> should tell users so, as the web app does.
 
 ## Format
 
@@ -114,14 +114,21 @@ line of a good run has the number of pharmacies and of unknown hours.
 
 ## Publishing
 
-@file .github/workflows/pharmacy-data.yml runs the job every day at 03:23 UTC and
-deploys `data/dist` to GitHub Pages. If the job fails, nothing is deployed and
-the published file stays.
+A repo has one GitHub Pages site, and each deploy replaces all of it. So
+@file .github/workflows/pages.yml publishes the [web app](../web-app/README.md)
+and the file together: every day at 03:23 UTC, and when `web/`, `data/` or the
+workflow changes on `master`. Every run does the same:
 
-- **Starting it by hand:** `gh workflow run pharmacy-data.yml`.
+1. It builds the web app. If that fails, nothing is deployed.
+2. It runs the job, for 5 minutes at most.
+3. If the job failed, it downloads the published file and uses that. If the
+   download fails too, nothing is deployed and the site stays as it was.
+4. It deploys the app and the file.
+5. If the job failed, the run ends as failed, although the app was published.
+   That is how a failing job gets noticed.
+
+- **Starting it by hand:** `gh workflow run pages.yml`.
 - **Pages must be enabled** for the repo, with GitHub Actions as its source.
-- **A repo has one Pages site.** If the web app is hosted there too, the two must
-  be deployed together, or each deploy removes the other.
 - **GitHub turns off the schedule** in a public repo after 60 days without
   activity. The file then stays up but gets old, which `fetchedAt` shows. Turn
   the workflow on again in the Actions tab.

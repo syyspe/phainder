@@ -11,9 +11,9 @@ git pathspecs, separated by spaces: a directory ends in `/`, wildcards follow
 git's pathspec rules. Binary files are never counted, whatever they're named.
 
 ```inventory
-include: web/src/ web/index.html web/package.json web/vite.config.ts web/playwright.config.ts data/src/ data/package.json .github/workflows/pharmacy-data.yml
-exclude: web/src/assets/ web/src/*.test.* data/src/*.test.*
-open: web/src/App.tsx web/src/App.css web/src/index.css
+include: web/src/ web/index.html web/package.json web/vite.config.ts web/playwright.config.ts data/src/ data/package.json .github/workflows/pages.yml
+exclude: web/src/*.test.* data/src/*.test.*
+open:
 ```
 
 - `include` — where the product's own source lives.
@@ -24,11 +24,9 @@ open: web/src/App.tsx web/src/App.css web/src/index.css
 
 Excluded on purpose:
 
-- `web/src/assets/` — images from the Vite starter page
 - `web/src/*.test.*`, `data/src/*.test.*` — tests, which describe themselves
 
-The open files are the Vite starter page. The first feature replaces them and
-gives what follows a doc. `ios/` joins `include` when it exists.
+`ios/` joins `include` when it exists.
 
 ## Entry points
 
@@ -40,7 +38,8 @@ a manifest, build config or CI file adds or removes one.
 | `web/src/main.tsx` | `web/index.html` | The web app, in the browser |
 | `web/vite.config.ts` | `web/package.json` (`dev`, `build`, `preview`, `test`) | Dev server, production build, unit tests |
 | `web/playwright.config.ts` | `web/package.json` (`test:e2e`) | Browser tests, with their own dev server |
-| `data/src/main.ts` | `data/package.json` (`start`) | The data job; `.github/workflows/pharmacy-data.yml` runs it daily |
+| `data/src/main.ts` | `data/package.json` (`start`) | The data job |
+| `.github/workflows/pages.yml` | itself: a push to `master`, daily, or by hand | Builds the web app, runs the data job and publishes both |
 
 ## Index
 
@@ -60,7 +59,8 @@ keep by hand.
 
 | Doc | Status | Covers |
 |---|---|---|
-| [pharmacy-data](subsystems/pharmacy-data/README.md) | Done | The format of the pharmacy file, how the job makes it and how it is published |
+| [pharmacy-data](subsystems/pharmacy-data/README.md) | Done | The format of the pharmacy file, how the job makes it, and how it and the web app are published |
+| [web-app](subsystems/web-app/README.md) | Done | How the list, opening status, filter, failures and languages work |
 
 ### Tier 3 — modules (`docs/subsystems/<name>/modules/`)
 

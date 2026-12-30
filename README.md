@@ -11,7 +11,8 @@ There is no backend. The job runs once a day and produces one static JSON file
 of pharmacies from [OpenStreetMap](https://www.openstreetmap.org) data, with
 opening hours already simplified, and both apps read it.
 
-**Status:** the data job is built. The web app is still the starter page.
+**Status:** the data job and the first version of the web app are built. The web
+app is published at <https://syyspe.github.io/phainder/>.
 
 ## Run the web app
 
@@ -24,7 +25,8 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints. To check the code, in the same folder:
+Then open the address it prints. The page asks for your location, and the dev
+server gets the pharmacies from the published file. To check the code, in the same folder:
 
 ```
 npm test                          # unit tests
