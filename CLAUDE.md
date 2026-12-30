@@ -41,7 +41,7 @@ macOS run on the PR has passed and its screenshots have been looked at.
   that holds the error of each try. Status 400 means that our query is wrong,
   so it is a plain `Error` and ends the run at once. `data/src/main.ts` is the
   only place that handles a failed run: it logs the error once, with its stack,
-  and exits 1; success exits 0.
+  and exits 75 if no server gave a usable answer, otherwise 1; success exits 0.
   In the web app, code also throws an `Error` with a specific message and the
   `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
   then shows a message in the user's language with a "Try again" button, never
