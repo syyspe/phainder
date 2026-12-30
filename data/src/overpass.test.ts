@@ -5,6 +5,7 @@ type Answer = () => Promise<Response>
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 function stubServers(first: Answer, second: Answer) {
@@ -92,6 +93,29 @@ test.each([
     })
   },
 )
+
+test('gives each server 120 seconds', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout')
+  const fetchStub = stubServers(answer('Too busy', 504), goodAnswer)
+
+  await fetchElements()
+
+  expect(timeout.mock.calls).toEqual([[120_000], [120_000]])
+  expect(fetchStub.mock.calls[0][1]?.signal).toBe(timeout.mock.results[0].value)
+  expect(fetchStub.mock.calls[1][1]?.signal).toBe(timeout.mock.results[1].value)
+})
+
+test('asks the second server when the first breaks off its answer', async () => {
+  const cause = new TypeError('terminated')
+  const brokenBody = new ReadableStream({ start: (controller) => controller.error(cause) })
+  stubServers(async () => new Response(brokenBody), goodAnswer)
+
+  await expect(fetchElements()).resolves.toEqual({
+    server: 'VK Maps',
+    elements: pharmacies(700),
+    failures: [new Error('Could not reach Private.coffee', { cause })],
+  })
+})
 
 test('rejects with both errors when both servers fail', async () => {
   stubServers(answer('Too busy', 504), answer('Too many requests', 429))
