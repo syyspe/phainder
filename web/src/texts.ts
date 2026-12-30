@@ -17,7 +17,7 @@ type Texts = {
   leftOut: (count: number) => string
   noneOpen: string
   locationNotFound: string
-  noLocation: string
+  locationRefused: string
   fileFailed: string
   retry: string
   holidays: string
@@ -42,8 +42,8 @@ const en: Texts = {
     `Left out of the 10 nearest because their hours are unknown: ${count}`,
   noneOpen: 'No pharmacy with known hours is open now.',
   locationNotFound: "Your location couldn't be found. Try again in a moment.",
-  noLocation:
-    "Phainder needs your location to find the nearest pharmacies. If you have blocked it, allow it for this page in your browser's settings.",
+  locationRefused:
+    "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
   fileFailed:
     "The list of pharmacies couldn't be loaded. Check your internet connection and try again.",
   retry: 'Try again',
@@ -69,8 +69,8 @@ const fi: Texts = {
     `10 lähimmästä jätetty pois, koska aukioloajat eivät ole tiedossa: ${count}`,
   noneOpen: 'Yksikään apteekki, jonka aukioloajat tiedetään, ei ole nyt avoinna.',
   locationNotFound: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
-  noLocation:
-    'Phainder tarvitsee sijaintisi löytääkseen lähimmät apteekit. Jos olet estänyt sijainnin, salli se tälle sivulle selaimen asetuksista.',
+  locationRefused:
+    'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
   fileFailed: 'Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.',
   retry: 'Yritä uudelleen',
   holidays: 'Aukioloajat voivat poiketa pyhäpäivinä.',
@@ -95,8 +95,8 @@ const sv: Texts = {
     `Utelämnade bland de 10 närmaste eftersom öppettiderna är okända: ${count}`,
   noneOpen: 'Inget apotek med kända öppettider är öppet nu.',
   locationNotFound: 'Din plats kunde inte hittas. Försök igen om en stund.',
-  noLocation:
-    'Phainder behöver din plats för att hitta de närmaste apoteken. Om du har blockerat den kan du tillåta den för sidan i webbläsarens inställningar.',
+  locationRefused:
+    'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
   fileFailed:
     'Listan över apotek kunde inte laddas. Kontrollera internetanslutningen och försök igen.',
   retry: 'Försök igen',

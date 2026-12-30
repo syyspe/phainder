@@ -39,7 +39,7 @@ function Content({ location, file, language }: ContentProps) {
   const text = texts[language]
 
   if (location.state.status === 'failed') {
-    const message = wasRefused(location.state.error) ? text.noLocation : text.locationNotFound
+    const message = wasRefused(location.state.error) ? text.locationRefused : text.locationNotFound
     return <Notice message={message} onRetry={location.retry} language={language} />
   }
   if (file.state.status === 'failed') {
