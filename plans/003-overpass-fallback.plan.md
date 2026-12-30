@@ -25,7 +25,20 @@ Measured on 2026-12-30 from a home connection:
 | Private.coffee | `https://overpass.private.coffee/api/interpreter` | 786 pharmacies in 15–24 s, but "too busy" (504, in 0.3 s) for part of a few minutes |
 | VK Maps | `https://maps.vk.com/osm/tools/overpass/api/interpreter` | 786 pharmacies in 11–17 s |
 
-Neither has been tried from AWS, so that comes first.
+Neither had been tried from AWS, so that came first (step 1). Results from
+GitHub's runners on 2026-12-30, 11:12–11:15 UTC, run 52737990620:
+
+| Job | Region | Private.coffee | VK Maps |
+|---|---|---|---|
+| 1 | `northcentralus` (Azure) | 504 in 0.8 s | 786 in 16.5 s |
+| 2 | `westus3` (Azure) | 504 in 1.2 s | 786 in 16.7 s |
+| 3 | `centralus` (Azure) | 786 in 45.2 s | 786 in 14.3 s |
+| 4 | `us-west-2` (AWS) | 786 in 28.8 s | 786 in 15.0 s |
+| 5 | `eastus2` (Azure) | 504 in 0.7 s | 504 in 1.0 s |
+| 6 | `us-west-2` (AWS) | 786 in 24.4 s | 786 in 17.5 s |
+
+Both servers accept AWS. No runner was in `us-east-1`, where
+`overpass-api.de` refused the connection.
 
 ## Affected files
 
@@ -118,7 +131,7 @@ Decided by this plan:
 
 - Fewer than 700 pharmacies counts as an unusable answer — otherwise an
   incomplete answer would stop the run although the second server may be fine.
-- 120 seconds per server — the slowest good answer took 24 seconds, and two
+- 120 seconds per server — the slowest good answer took 45 seconds, and two
   limits have to fit in the workflow's 5 minutes.
 - No retry on "too busy" — the second server covers it, and Private.coffee was
   still busy a while later.
@@ -181,6 +194,9 @@ AWS has passed.
 
 ## Risks / rollback
 
+- **Both servers can be too busy at once**, as in job 5 of the check. That run
+  of the job then fails, the published file stays up, and the next day's run
+  tries again.
 - **Both servers are run by others** and can change their terms or close. The
   published file then stays up, the run fails, and the page warns after 7 days.
 - **VK Maps is run by a Russian company.** It gets only the query and the
