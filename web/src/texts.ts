@@ -11,6 +11,9 @@ type Texts = {
   hoursToday: (hours: string) => string
   directions: string
   call: string
+  onlyOpen: string
+  leftOut: (count: number) => string
+  noneOpen: string
   holidays: string
 }
 
@@ -25,6 +28,10 @@ const en: Texts = {
   hoursToday: (hours) => `Today ${hours}`,
   directions: 'Directions',
   call: 'Call',
+  onlyOpen: 'Open now only',
+  leftOut: (count) =>
+    `Left out of the 10 nearest because their hours are unknown: ${count}`,
+  noneOpen: 'No pharmacy with known hours is open now.',
   holidays: 'Hours on public holidays may differ.',
 }
 
