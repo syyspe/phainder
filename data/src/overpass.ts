@@ -26,7 +26,7 @@ async function sendQuery(): Promise<Response> {
   try {
     return await fetch(url, {
       method: 'POST',
-      headers: { 'User-Agent': 'pharmacy-data-job' },
+      headers: { 'User-Agent': 'phainder (+https://github.com/syyspe/phainder)' },
       body: new URLSearchParams({ data: query }),
     })
   } catch (cause) {
