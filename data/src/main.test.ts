@@ -33,6 +33,7 @@ test('a failed fetch exits 1, logs one error with a stack and keeps the old file
   const lines = stderr.trim().split('\n').map((line) => JSON.parse(line))
   const errors = lines.filter((line) => line.level === 50)
   expect(errors).toHaveLength(1)
+  expect(errors[0].err.message).toContain('Could not reach Overpass')
   expect(errors[0].err.stack).toContain('overpass.ts')
   expect(readFileSync(outputPath, 'utf8')).toBe('old')
 })
