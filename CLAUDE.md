@@ -36,11 +36,12 @@ macOS run on the PR has passed and its screenshots have been looked at.
   `data/src/*.test.ts`; browser tests are `web/e2e/*.spec.ts`
 - Errors: in the data job, code throws a plain `Error` with a specific message
   and keeps the `cause`. `data/src/overpass.ts` throws a `ServerError` when a
-  server gives no usable answer, and catches only that, to try the next server;
-  if all fail, it throws an `AggregateError` that holds each server's error.
-  Status 400 means that our query is wrong, so it is a plain `Error` and ends
-  the run at once. `data/src/main.ts` is the only place that handles a failed
-  run: it logs the error once, with its stack, and exits 1; success exits 0.
+  server gives no usable answer, and catches only that, to try the next server
+  or start the next round; if all rounds fail, it throws an `AggregateError`
+  that holds the error of each try. Status 400 means that our query is wrong,
+  so it is a plain `Error` and ends the run at once. `data/src/main.ts` is the
+  only place that handles a failed run: it logs the error once, with its stack,
+  and exits 1; success exits 0.
   In the web app, code also throws an `Error` with a specific message and the
   `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
   then shows a message in the user's language with a "Try again" button, never
@@ -49,10 +50,10 @@ macOS run on the PR has passed and its screenshots have been looked at.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
   and one at the finish, which names the server that was used. It also writes
-  one `warn` for each server that failed when another one worked. The web app
-  has no log server: `useLoaded.ts` writes one `console.error` per failure, with
-  a fixed message and the error, and nothing else logs. The user's position is
-  never logged. Not decided yet for iOS: decided in the same plan as its
+  one `warn` for each failed try when a later one worked, naming its round. The
+  web app has no log server: `useLoaded.ts` writes one `console.error` per
+  failure, with a fixed message and the error, and nothing else logs. The user's
+  position is never logged. Not decided yet for iOS: decided in the same plan as its
   `Errors:`; see the `logging` skill.
 - UI: Finnish road signs. The first pharmacy in the list is a large blue sign
   with a thin white line inside its edge, and its distance is the biggest thing

@@ -8,6 +8,10 @@ const servers: Server[] = [
   { name: 'VK Maps', url: 'https://maps.vk.com/osm/tools/overpass/api/interpreter' },
 ]
 
+// Both servers can be too busy at once, and answer a little later.
+const rounds = 3
+const waitMs = 30_000
+
 // OpenStreetMap had 786 on 2026-12-30. Far fewer means that the answer is incomplete.
 const minimumPharmacies = 700
 
@@ -27,21 +31,38 @@ class ServerError extends Error {}
 
 type OverpassBody = { elements?: unknown; remark?: string } | null
 
-/** `failures` holds the errors of the servers that were asked before `server`. */
-type FetchResult = { server: string; elements: OsmElement[]; failures: unknown[] }
+type Found = { server: string; elements: OsmElement[] }
+
+/** `failures` holds the errors of every try before the one that worked. */
+type FetchResult = Found & { failures: Error[] }
 
 export async function fetchElements(): Promise<FetchResult> {
-  const failures: unknown[] = []
-  for (const server of servers) {
-    try {
-      const elements = await askServer(server)
-      return { server: server.name, elements, failures }
-    } catch (err) {
-      if (!(err instanceof ServerError)) throw err
-      failures.push(err)
-    }
+  const failures: Error[] = []
+  for (let round = 1; round <= rounds; round++) {
+    if (round > 1) await wait()
+    const found = await askInOrder(round, failures)
+    if (found) return { ...found, failures }
   }
   throw new AggregateError(failures, 'No Overpass server gave a usable answer')
+}
+
+function wait(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, waitMs)
+  })
+}
+
+/** Returns the first good answer, or null if there is none. Adds each failed try to `failures`. */
+async function askInOrder(round: number, failures: Error[]): Promise<Found | null> {
+  for (const server of servers) {
+    try {
+      return { server: server.name, elements: await askServer(server) }
+    } catch (err) {
+      if (!(err instanceof ServerError)) throw err
+      failures.push(new Error(`Round ${round}`, { cause: err }))
+    }
+  }
+  return null
 }
 
 async function askServer(server: Server): Promise<OsmElement[]> {
