@@ -3,3 +3,10 @@
 "noName" = "Apotek";
 "straightLine" = "Avstånden är fågelvägen.";
 "fetched %@" = "Uppgifterna hämtade %@";
+"locationNotFound" = "Din plats kunde inte hittas. Kontrollera att platstjänster är på i enhetens inställningar och försök igen.";
+"locationRefused" = "Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Inställningar → Integritet och säkerhet → Platstjänster → Phainder. Kontrollera också att Platstjänster är på.";
+"fileFailed" = "Listan över apotek kunde inte laddas. Kontrollera internetanslutningen och försök igen.";
+"retry" = "Försök igen";
+"openSettings" = "Öppna Inställningar";
+"approximate" = "Phainder känner bara till din ungefärliga plats, så ordningen och avstånden kan vara fel. Du kan tillåta din exakta plats i Inställningar.";
+"oldData" = "Uppgifterna är över en vecka gamla, så de kan vara inaktuella.";

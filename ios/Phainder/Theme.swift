@@ -5,6 +5,7 @@ extension Color {
     static let sign = Color(red: 0x0B / 255, green: 0x4D / 255, blue: 0xA2 / 255)
     static let page = Color(red: 0xF3 / 255, green: 0xF6 / 255, blue: 0xF9 / 255)
     static let ink = Color(red: 0x1F / 255, green: 0x2A / 255, blue: 0x33 / 255)
+    static let notice = Color(red: 0xFF / 255, green: 0xD2 / 255, blue: 0x3F / 255)
 }
 
 /// The font files in `Fonts/`, by their PostScript names.

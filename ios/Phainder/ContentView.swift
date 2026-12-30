@@ -33,10 +33,28 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if case .ready(let user) = location.state, case .ready(let loaded) = file.state {
+        if case .failed(let error) = location.state {
+            locationNotice(for: error)
+        } else if case .failed = file.state {
+            NoticeView(message: "fileFailed", onRetry: file.retry)
+        } else if case .ready(let user) = location.state, case .ready(let loaded) = file.state {
+            if isOld(fetchedAt: loaded.fetchedAt, now: .now) {
+                WarningView(message: "oldData", identifier: "oldData")
+            }
+            if user.isApproximate {
+                WarningView(message: "approximate", identifier: "approximate")
+            }
             PharmacyList(nearest: pickNearest(loaded.pharmacies, from: user.position))
         } else {
             Text("loading")
+        }
+    }
+
+    private func locationNotice(for error: any Error) -> NoticeView {
+        if case LocationError.refused = error {
+            NoticeView(message: "locationRefused", offersSettings: true, onRetry: location.retry)
+        } else {
+            NoticeView(message: "locationNotFound", onRetry: location.retry)
         }
     }
 
