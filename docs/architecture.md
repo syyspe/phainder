@@ -14,8 +14,8 @@ for the web and one for iOS, showing the same pharmacy data.
 - `web/` — the web app, in React and TypeScript, built with Vite and styled
   with Tailwind CSS. It lists the pharmacies nearest to the user. Details:
   [web app](subsystems/web-app/README.md).
-- `ios/` — the native SwiftUI app. So far it is only a start screen. A GitHub
-  Actions workflow builds and tests it on a macOS runner and keeps its
+- `ios/` — the native SwiftUI app. It lists the pharmacies nearest to the user,
+  without opening hours so far. A GitHub Actions workflow builds and tests it on a macOS runner and keeps its
   screenshots. Details: [iOS app](subsystems/ios-app/README.md).
 - `data/` — the data job, in TypeScript, which Node runs directly. It makes the
   pharmacy JSON file from OpenStreetMap data. Details:
@@ -37,6 +37,7 @@ GitHub Pages. It runs daily with new data, and when the web app changes on
 - **iOS app:** `ios/Phainder/PhainderApp.swift` shows `ContentView`. XcodeGen makes
   the Xcode project from `ios/project.yml`.
 - **iOS build and tests:** `.github/workflows/ios.yml`, on pull requests.
+- **iOS rules' tests, without a Mac:** `ios/Package.swift`, in Docker.
 - **Data job:** `npm --prefix data start` runs `data/src/main.ts`.
 - **Age check:** `npm --prefix data run check-age` runs `data/src/checkAge.ts`,
   for the publishing workflow.
@@ -47,8 +48,8 @@ The apps share no code and never call each other, and there is no backend. The
 job writes one static JSON file for both apps to read. Opening hours are
 simplified in the job, so neither app interprets raw opening hours.
 
-The web app reads the file from its own site. The iOS app doesn't
-read it yet.
+The web app reads the file from its own site. The iOS app reads the published
+one, <https://syyspe.github.io/phainder/pharmacies.json>.
 
 ## Contracts and compatibility
 
