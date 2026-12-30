@@ -11,6 +11,11 @@ function stubResponse(body: string, status = 200) {
   return fetchStub
 }
 
+function answerWith(count: number) {
+  const elements = Array.from({ length: count }, (_, id) => ({ type: 'node', id, lat: 60, lon: 24 }))
+  return JSON.stringify({ elements })
+}
+
 test('returns the elements', async () => {
   const elements = [{ type: 'node', id: 1, lat: 60.17, lon: 24.94, tags: { amenity: 'pharmacy' } }]
   const fetchStub = stubResponse(JSON.stringify({ elements }))
@@ -47,3 +52,13 @@ test.each(['{}', '{"elements":"none"}', 'null'])(
     await expect(fetchElements()).rejects.toThrow('Overpass answered without a list of elements')
   },
 )
+
+test('names the project and its address in the User-Agent', async () => {
+  const fetchStub = stubResponse(answerWith(700))
+
+  await fetchElements()
+
+  expect(fetchStub.mock.calls[0][1]?.headers).toEqual({
+    'User-Agent': 'phainder (+https://github.com/syyspe/phainder)',
+  })
+})
