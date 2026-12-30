@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import { devices, type Page, type Route } from '@playwright/test'
 import { answerWithFile, attachScreen, expect, openPage, pharmacyAt, test } from './fixture.ts'
 
 const pharmacies = [pharmacyAt(1)]
@@ -16,6 +16,12 @@ const refusedMessages: Messages = {
   fi: 'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
   sv: 'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
   en: "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
+}
+
+const refusedOnIosMessages: Messages = {
+  fi: 'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että kohdan Safarin sivustot tai käyttämäsi selaimen asetuksena ei ole Ei koskaan.',
+  sv: 'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Inställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att Safari-webbplatser, eller webbläsaren du använder, inte är inställd på Aldrig.',
+  en: "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services. Check that Location Services is on, and that Safari Websites, or the browser you use, isn't set to Never.",
 }
 
 /** Leaves the page in English, whose screen has the plain name. */
@@ -54,6 +60,32 @@ test.describe('without permission for the location', () => {
 
     await expect(page.getByText(refusedMessages.en)).toBeVisible()
     await expect(page.getByText(fileMessage)).toBeHidden()
+  })
+})
+
+test.describe('on an iPhone without permission for the location', () => {
+  const { userAgent, viewport } = devices['iPhone 15']
+  test.use({ permissions: [], userAgent, viewport })
+
+  test("names the phone's settings on an iPhone", async ({ page }) => {
+    await openPage(page, { pharmacies })
+
+    await expectLocationMessages(page, 'location-refused-iphone', refusedOnIosMessages)
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  })
+})
+
+test.describe('on an iPad without permission for the location', () => {
+  const { viewport } = devices['iPad Pro 11']
+  test.use({ permissions: [], userAgent: devices['Desktop Safari'].userAgent, viewport })
+
+  test("names the phone's settings on an iPad that presents itself as a Mac", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
+    })
+    await openPage(page, { pharmacies })
+
+    await expectLocationMessages(page, 'location-refused-ipad', refusedOnIosMessages)
   })
 })
 
