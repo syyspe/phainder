@@ -1,41 +1,57 @@
 # Project Instructions for Claude
 
-> Template: replace every `<placeholder>` before use. This file is read by
-> Claude at the start of every session in this repo — it's the highest
-> leverage file in the whole skeleton. Keep it accurate; stale instructions
-> are worse than none.
-
 ## Commands
 
-- Build: `<build command>`
-- Test: `<test command>`
-- Lint: `<lint command>`
-- Format: `<format command>`
-- E2E: `<end-to-end test command>` — delete this line if the project has no UI
+All commands run from the repo root and cover the web app. Use Node 26
+(`nvm use` reads `.nvmrc`).
+
+- Build: `npm --prefix web run build` — type-checks, then bundles to `web/dist/`
+- Test: `npm --prefix web test` — Vitest 5.1.2
+- Lint: `npm --prefix web run lint` — oxlint
+- Format: none yet
+- E2E: `npm --prefix web run test:e2e` — Playwright 1.66.1, Chromium
+- Dev server: `npm --prefix web run dev`
 
 Test is the gate before a PR. E2E is slower and starts its own server; the
 verifier, Stage 4 and the autopilot run it after Test when it's set.
 
-Expected healthy output for tests: `<e.g. "N passed, 0 failed">`
+Expected healthy output for tests: every file and test "passed", none failed,
+exit 0.
+
+The iOS app can't be built on this Linux machine. GitHub Actions builds it,
+runs its tests and takes its screenshots on a macOS runner; that workflow is
+not written yet, and comes with the first plan that creates `ios/`. The
+commands above don't cover iOS, so an iOS change is verified only when its
+macOS run on the PR has passed and its screenshots have been looked at.
 
 ## Conventions
 
-- Language/runtime: `<language + version>`
-- Framework: `<framework + version>`
-- Dependency policy: `<e.g. "no new dependencies without approval">`
-- `<other hard rules — e.g. "money is always Decimal, never float">`
-- `<testing convention — e.g. "every endpoint needs an integration test">`
+- Language/runtime: web is TypeScript 7.1.2 on Node 26.15.1; iOS is Swift
+- Framework: web is React 19.3.1, Vite 8.4.6 and Tailwind CSS 4.3.5; iOS is
+  SwiftUI
+- Unit tests sit beside the code as `web/src/**/*.test.{ts,tsx}`; browser
+  tests are `web/e2e/*.spec.ts`
 - Errors: not decided yet. The first plan that adds a boundary (an endpoint,
   a CLI command, external I/O) decides the contract and replaces this line;
   see the `error-handling` skill.
 - Logging: not decided yet. Decided in the same plan as `Errors:`, and
   replaces this line; see the `logging` skill.
+- UI: not decided yet. The first plan that adds or reshapes UI decides the
+  visual direction and replaces this line; see the `frontend-design`
+  skill, if installed.
 
 ## Architecture
 
-- `<top-level dir>/` — `<what lives here>`
-- `<top-level dir>/` — `<what lives here>`
-- `<note on generated code, if any — e.g. "schemas/ is generated, never edit by hand">`
+- `web/` — the web app: code in `src/`, browser tests in `e2e/`, static files
+  in `public/`
+- `ios/` — the native SwiftUI app; not created yet
+- The two apps share no code, and there is no backend. Both read one static
+  JSON file of pharmacies, which a scheduled job produces (not built yet)
+- The JSON file is generated: only the job writes it, never edit it by hand.
+  Opening hours are simplified in the job, not in the apps
+- The pharmacy data comes from OpenStreetMap under ODbL 1.0, not the repo's MIT
+  license. Both apps show "© OpenStreetMap contributors" linked to
+  https://www.openstreetmap.org/copyright, and the JSON file stays under ODbL
 - Details: `docs/architecture.md`; every doc is indexed in
   `docs/content-plan.md` and kept current by the `document` skill.
 
@@ -47,8 +63,6 @@ code works goes in `docs/`, where drift is checked; this section isn't.
 > Add to this list the second time Claude makes the same mistake — see
 > `REVIEW.md` for the review-feedback loop that feeds this section.
 
-- `<example: "don't bump dependency versions without being asked">`
-- `<example: "package X is frozen, changes go in package Y">`
 
 ## Working agreement
 

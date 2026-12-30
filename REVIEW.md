@@ -71,9 +71,10 @@ Every PR gets four passes, in this order:
 
 Do not review, or review at reduced strictness:
 
-- Generated code: `<e.g. "schemas/", "*.generated.*">`
-- Already caught by lint/format in CI: `<list>`
-- `<other excluded paths>`
+- Generated code: `web/package-lock.json`, `web/dist/`, `web/node_modules/`,
+  `web/test-results/`, `web/playwright-report/`
+- Already caught by lint: what oxlint reports (`web/.oxlintrc.json`). No
+  formatter is set up yet
 
 ## Response loop
 

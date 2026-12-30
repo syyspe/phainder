@@ -1,16 +1,41 @@
-# AI-Native SDLC Skeleton (personal scale)
+# Phainder
 
-A starter repo for running your own projects with Claude embedded at every
-stage. Adapted from the [AI-Native SDLC
-Playbook](https://claude.com/blog/the-ai-native-sdlc-playbook), with the
-organizational scaffolding taken out: no product owners, no policy owners, no
-sign-off chain, no SLO control bands, no on-call routing. One person, working
-on their own things, with an agent that has enough structure to stay honest.
+Phainder finds the nearest pharmacy in Finland. This repo holds two apps:
 
-The core idea survives the shrink: **every stage produces a version-controlled
-artifact the next stage reads.** You stay accountable for judgment calls
-(what to build, whether the plan is right, whether it merges); Claude does the
-work in between.
+- **`web/`** — a web app in React, TypeScript and Tailwind CSS
+- **`ios/`** — a native iOS app in SwiftUI (not created yet)
+
+There is no backend. A scheduled job will produce one static JSON file of
+pharmacies from [OpenStreetMap](https://www.openstreetmap.org) data, with
+opening hours already simplified, and both apps read it.
+
+**Status:** project setup. The web app is still the starter page.
+
+## Run the web app
+
+You need [Node.js](https://nodejs.org) 26.15.1 or later (`.nvmrc` has the
+version, so `nvm install` picks it up).
+
+```
+cd web
+npm install
+npm run dev
+```
+
+Then open the address it prints. To check the code, in the same folder:
+
+```
+npm test                          # unit tests
+npm run lint
+npm run build
+npx playwright install chromium   # once, for the browser tests
+npm run test:e2e                  # browser tests
+```
+
+## How this repo is worked on
+
+The repo is developed with Claude Code in four stages, and **every stage
+produces a version-controlled artifact the next stage reads**:
 
 ```
 brief.md  →  plan.md  →  code + tests  →  PR
@@ -19,9 +44,10 @@ brief.md  →  plan.md  →  code + tests  →  PR
 
 Every session opens by telling you which stage the current branch is in and
 what's next; **`/sdlc`** re-answers that any time you ask. The stage table and
-rules are in `.claude/skills/sdlc/SKILL.md`.
+rules are in `.claude/skills/sdlc/SKILL.md`. You don't need any of it to run
+the apps.
 
-## Prerequisites
+## Prerequisites for the workflow
 
 - **git**
 - **[Claude Code](https://claude.com/claude-code)** (the `claude` CLI)
@@ -52,75 +78,6 @@ to take that on).
 
 If this rule stops paying for itself on some project, delete the hook from
 `.claude/settings.json`. It's a default, not a law.
-
-## Already have a repo with code?
-
-Don't template a new one: onboard the repo you have with this repo's
-plugin. In Claude Code, in that repo:
-
-```
-/plugin install skeleton --marketplace syyspe/ai-sdlc-skeleton-personal
-/skeleton:onboard
-```
-
-It looks first for a process the repo already follows, and lets you decide
-whether to adopt this one. Then it installs the skeleton's files without
-overwriting the repo's own, merges `CLAUDE.md`, `.claude/settings.json` and
-`.gitignore`, fills the placeholders from the code, and leaves everything
-uncommitted for you to review. From then on the repo updates with
-`/skeleton-update`, like one made from the template. Details:
-`plugin/README.md`.
-
-## Getting started with a new project
-
-1. On GitHub, click **Use this template** on this repo → create your new
-   repo (clean history, no link back to this skeleton).
-2. Clone it locally.
-3. Run `claude` in it, then run **`/bootstrap`**. Setup starts right away,
-   one question at a time (project name, purpose, tech stack, commands).
-   For a known stack (Next.js, Django, React+Vite, plain Node/TS) it
-   offers to scaffold the project too, then fills in every `<placeholder>`
-   across `CLAUDE.md`, `README.md`, `REVIEW.md`, and `.claude/hooks/`. If
-   you forget, any first message will still trigger it — an unconfigured
-   clone is detected automatically — but `/bootstrap` is the reliable way
-   to kick it off. Re-run any time (e.g. if the stack changes later). It
-   ends by putting the setup on a `bootstrap-setup` branch and opening a
-   PR — the default branch is PR-only here, and setup is no exception.
-4. **Merge that setup PR**, then tell Claude. It pulls the default branch
-   and walks you into Stage 1. The merge has to happen first: the
-   `.claude/.bootstrapped` marker must be tracked and reachable from the
-   default branch, or parallel worktrees look unconfigured and re-bootstrap
-   themselves, and any branch you fork before the merge carries the whole
-   scaffold in its diff.
-5. **You're in the loop.** Bootstrap shows the four-stage map, asks what you
-   want to build first, and writes your first `brief/<slug>.md` with you on
-   a new branch.
-6. *(Optional)* set the `ANTHROPIC_API_KEY` secret on the new GitHub repo
-   (Settings → Secrets → Actions) so `.github/workflows/claude-review.yml`
-   can review your PRs automatically. Without it the workflow skips cleanly
-   and explains itself in the run summary — your PRs stay green, they just
-   don't get automated review until you opt in. `/review` in a local session
-   covers the same `REVIEW.md` passes with no key and no CI minutes — see
-   that file. Note that the key is billed to whoever owns it: turning this on
-   means you pay for a review of every PR on that repo. It's opt-in per repo
-   for that reason, rather than something bootstrap switches on for you.
-7. *(Optional)* **Trim or extend `.claude/skills/`** with anything specific
-   to this project that `CLAUDE.md` is the wrong place for.
-
-Bootstrap deliberately leaves the `brief/` and `plans/` templates alone —
-those fill in from real use, not initial setup.
-
-### Maintaining this skeleton itself
-
-This repo needs to be marked as a **GitHub template repository** for step 1
-above to work: `gh repo edit <owner>/<repo> --template`, or Settings →
-General → check "Template repository". One-time setup, done once this repo
-is pushed.
-
-Changes to the skeleton itself don't use the sdlc: their brief, plan and
-docs go in `meta/`, by the `meta` skill (`.claude/skills/meta/SKILL.md`).
-`meta/CHANGELOG.md` says what each version changed and how a repo made from
-it takes the change. Bootstrap deletes both from a new project.
 
 ## Working on something
 
@@ -244,8 +201,6 @@ git paths.
 
 ## What this skeleton deliberately leaves out
 
-- No language/stack is assumed — commands in `CLAUDE.md` and hook scripts are
-  placeholders you fill in.
 - **No approval workflow.** No `status: draft|approved`, no sign-off lines,
   no roles. You approve things by committing them.
 - **No monitoring loop.** The upstream playbook closes Stage 6 back to Stage
@@ -260,9 +215,10 @@ git paths.
 
 ## License
 
-[MIT](LICENSE). Copy it, fork it, sell whatever you build with it.
+The code is under the [MIT license](LICENSE).
 
-`LICENSE` gets copied into every repo made from this template, which is
-almost certainly not what you want downstream — **replace it with your own
-before your project goes anywhere.** The scaffolding here isn't the part
-you'll want to license to anyone.
+The pharmacy data is not. It comes from OpenStreetMap, © OpenStreetMap
+contributors, and is available under the [Open Database License
+(ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). That includes the
+JSON file made from it. See
+[openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).
