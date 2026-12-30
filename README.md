@@ -1,15 +1,17 @@
 # Phainder
 
-Phainder finds the nearest pharmacy in Finland. This repo holds two apps:
+Phainder finds the nearest pharmacy in Finland. This repo holds two apps
+and the job that makes their data:
 
 - **`web/`** — a web app in React, TypeScript and Tailwind CSS
 - **`ios/`** — a native iOS app in SwiftUI (not created yet)
+- **`data/`** — a TypeScript job that makes the list of pharmacies
 
-There is no backend. A scheduled job will produce one static JSON file of
-pharmacies from [OpenStreetMap](https://www.openstreetmap.org) data, with
+There is no backend. The job runs once a day and produces one static JSON file
+of pharmacies from [OpenStreetMap](https://www.openstreetmap.org) data, with
 opening hours already simplified, and both apps read it.
 
-**Status:** project setup. The web app is still the starter page.
+**Status:** the data job is built. The web app is still the starter page.
 
 ## Run the web app
 
@@ -31,6 +33,19 @@ npm run build
 npx playwright install chromium   # once, for the browser tests
 npm run test:e2e                  # browser tests
 ```
+
+## Run the data job
+
+With the same Node.js version, from the repo root:
+
+```
+npm --prefix data install
+npm --prefix data start
+```
+
+It fetches the pharmacies and writes `data/dist/pharmacies.json`. The file's
+format, and how it is published, are in
+[docs/subsystems/pharmacy-data](docs/subsystems/pharmacy-data/README.md).
 
 ## How this repo is worked on
 
