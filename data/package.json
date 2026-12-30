@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/main.ts",
+    "check-age": "node src/checkAge.ts",
     "test": "vitest run",
     "lint": "oxlint",
     "typecheck": "tsc"

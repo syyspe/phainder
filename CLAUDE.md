@@ -42,6 +42,8 @@ macOS run on the PR has passed and its screenshots have been looked at.
   so it is a plain `Error` and ends the run at once. `data/src/main.ts` is the
   only place that handles a failed run: it logs the error once, with its stack,
   and exits 75 if no server gave a usable answer, otherwise 1; success exits 0.
+  `data/src/checkAge.ts` exits 1 if the earlier file is too old, and lets its
+  errors end the process.
   In the web app, code also throws an `Error` with a specific message and the
   `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
   then shows a message in the user's language with a "Try again" button, never
@@ -50,8 +52,9 @@ macOS run on the PR has passed and its screenshots have been looked at.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
   and one at the finish, which names the server that was used. It also writes
-  one `warn` for each failed try when a later one worked, naming its round. The
-  web app has no log server: `useLoaded.ts` writes one `console.error` per
+  one `warn` for each failed try when a later one worked, naming its round.
+  `data/src/checkAge.ts` doesn't log: it writes one GitHub annotation to stdout.
+  The web app has no log server: `useLoaded.ts` writes one `console.error` per
   failure, with a fixed message and the error, and nothing else logs. The user's
   position is never logged. Not decided yet for iOS: decided in the same plan as its
   `Errors:`; see the `logging` skill.
