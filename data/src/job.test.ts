@@ -17,7 +17,7 @@ afterEach(async () => {
   await rm(folder, { recursive: true })
 })
 
-function stubPharmacies(count: number) {
+function answerWith(count: number) {
   const elements = Array.from({ length: count }, (_, id) => ({
     type: 'node',
     id,
@@ -25,14 +25,23 @@ function stubPharmacies(count: number) {
     lon: 24.94,
     tags: id === 0 ? { opening_hours: '24/7' } : {},
   }))
-  vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ elements })))
+  return new Response(JSON.stringify({ elements }))
+}
+
+function stubPharmacies(count: number) {
+  vi.stubGlobal('fetch', async () => answerWith(count))
 }
 
 test('writes the file with its date and license', async () => {
   stubPharmacies(700)
   const outputPath = join(folder, 'dist', 'pharmacies.json')
 
-  await expect(runJob(outputPath)).resolves.toEqual({ pharmacies: 700, unknownHours: 699 })
+  await expect(runJob(outputPath)).resolves.toEqual({
+    server: 'Private.coffee',
+    pharmacies: 700,
+    unknownHours: 699,
+    failures: [],
+  })
 
   const file = JSON.parse(await readFile(outputPath, 'utf8'))
   expect(file).toEqual({
@@ -45,6 +54,19 @@ test('writes the file with its date and license', async () => {
   })
   expect(file.pharmacies).toHaveLength(700)
   expect(file.pharmacies[1]).toEqual({ id: 'node/1', lat: 60.17, lon: 24.94, hours: null })
+})
+
+test('reports the server that was used and why the first one failed', async () => {
+  const fetchStub = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response('Too busy', { status: 504 }))
+    .mockResolvedValueOnce(answerWith(700))
+  vi.stubGlobal('fetch', fetchStub)
+
+  await expect(runJob(join(folder, 'pharmacies.json'))).resolves.toMatchObject({
+    server: 'VK Maps',
+    failures: [expect.objectContaining({ message: 'Private.coffee answered with status 504' })],
+  })
 })
 
 test('keeps the old file when there are too few pharmacies', async () => {
