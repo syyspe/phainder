@@ -1,0 +1,5 @@
+"heading" = "Nearest pharmacies";
+"loading" = "Finding the nearest pharmacies…";
+"noName" = "Pharmacy";
+"straightLine" = "Distances are in a straight line.";
+"fetched %@" = "Data fetched %@";

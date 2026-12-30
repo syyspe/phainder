@@ -67,7 +67,8 @@ Around it:
 - `ios/Phainder-Info.plist` — new, outside the source folder: `UIAppFonts`,
   `NSLocationWhenInUseUsageDescription` (English), `UIUserInterfaceStyle` `Light`
 - `ios/project.yml` — `INFOPLIST_FILE: Phainder-Info.plist` for the app. Xcode merges it with the
-  generated one
+  generated one. The scheme's tests set `UITEST_LOCATIONS` and `UITEST_FILES`, so the app that
+  hosts the unit tests doesn't ask for the location or fetch the file
 - `ios/Package.swift` — new: only `Rules/` and its tests, for Docker
 - `ios/PhainderTests/`, `ios/PhainderUITests/` — see Tests; `StartScreenTests` is deleted
 - `CLAUDE.md` — the rules above; `Errors:` and `Logging:` for iOS; the Docker command

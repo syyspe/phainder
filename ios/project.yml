@@ -46,3 +46,7 @@ schemes:
         Phainder: all
     test:
       targets: [PhainderTests, PhainderUITests]
+      # The unit tests run inside the app, which would ask for the location and fetch the file.
+      environmentVariables:
+        UITEST_LOCATIONS: notFound
+        UITEST_FILES: failed
