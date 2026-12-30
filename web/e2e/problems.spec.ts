@@ -1,9 +1,31 @@
-import type { Route } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 import { answerWithFile, attachScreen, expect, openPage, pharmacyAt, test } from './fixture.ts'
 
 const pharmacies = [pharmacyAt(1)]
 const locationMessage = 'Phainder needs your location to find the nearest pharmacies.'
 const fileMessage = "The list of pharmacies couldn't be loaded."
+
+type Messages = { fi: string; sv: string; en: string }
+
+const notFoundMessages: Messages = {
+  fi: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
+  sv: 'Din plats kunde inte hittas. Försök igen om en stund.',
+  en: "Your location couldn't be found. Try again in a moment.",
+}
+
+/** Leaves the page in English, whose screen has the plain name. */
+async function expectLocationMessages(page: Page, screen: string, messages: Messages) {
+  const languages = [
+    { button: 'Suomi', screen: `${screen}-fi`, message: messages.fi },
+    { button: 'Svenska', screen: `${screen}-sv`, message: messages.sv },
+    { button: 'English', screen, message: messages.en },
+  ]
+  for (const language of languages) {
+    await page.getByRole('button', { name: language.button }).click()
+    await attachScreen(page, language.screen)
+    await expect(page.getByRole('alert').getByRole('paragraph')).toHaveText(language.message)
+  }
+}
 
 test.describe('without permission for the location', () => {
   test.use({ permissions: [] })
@@ -42,9 +64,8 @@ for (const [problem, code] of Object.entries(locationFailures)) {
       }
     }, code)
     await openPage(page, { pharmacies })
-    await attachScreen(page, 'location-failed')
 
-    await expect(page.getByText(locationMessage)).toBeVisible()
+    await expectLocationMessages(page, 'location-failed', notFoundMessages)
     await expect(page.locator('html')).toHaveAttribute('data-location-timeout', '15000')
 
     await page.evaluate(() => {
