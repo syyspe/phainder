@@ -46,9 +46,10 @@ macOS run on the PR has passed and its screenshots have been looked at.
   errors end the process.
   In the web app, code also throws an `Error` with a specific message and the
   `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
-  then shows a message in the user's language with a "Try again" button, never
-  the error's own text. Not decided yet for iOS: its first plan that adds a
-  boundary decides; see the `error-handling` skill.
+  then shows a message in the user's language with a "Try again" button. It may
+  choose the message by the error, but never shows the error's own text. Not
+  decided yet for iOS: its first plan that adds a boundary decides; see the
+  `error-handling` skill.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
   and one at the finish, which names the server that was used. It also writes

@@ -1,33 +1,91 @@
-import type { Route } from '@playwright/test'
+import { devices, type Page, type Route } from '@playwright/test'
 import { answerWithFile, attachScreen, expect, openPage, pharmacyAt, test } from './fixture.ts'
 
 const pharmacies = [pharmacyAt(1)]
-const locationMessage = 'Phainder needs your location to find the nearest pharmacies.'
 const fileMessage = "The list of pharmacies couldn't be loaded."
+
+type Messages = { fi: string; sv: string; en: string }
+
+const notFoundMessages: Messages = {
+  fi: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
+  sv: 'Din plats kunde inte hittas. Försök igen om en stund.',
+  en: "Your location couldn't be found. Try again in a moment.",
+}
+
+const refusedMessages: Messages = {
+  fi: 'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
+  sv: 'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
+  en: "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
+}
+
+const refusedOnIosMessages: Messages = {
+  fi: 'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että kohdan Safarin sivustot tai käyttämäsi selaimen asetuksena ei ole Ei koskaan.',
+  sv: 'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Inställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att Safari-webbplatser, eller webbläsaren du använder, inte är inställd på Aldrig.',
+  en: "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services. Check that Location Services is on, and that Safari Websites, or the browser you use, isn't set to Never.",
+}
+
+/** Leaves the page in English, whose screen has the plain name. */
+async function expectLocationMessages(page: Page, screen: string, messages: Messages) {
+  const languages = [
+    { button: 'Suomi', screen: `${screen}-fi`, message: messages.fi },
+    { button: 'Svenska', screen: `${screen}-sv`, message: messages.sv },
+    { button: 'English', screen, message: messages.en },
+  ]
+  for (const language of languages) {
+    await page.getByRole('button', { name: language.button }).click()
+    await attachScreen(page, language.screen)
+    await expect(page.getByRole('alert').getByRole('paragraph')).toHaveText(language.message)
+  }
+}
 
 test.describe('without permission for the location', () => {
   test.use({ permissions: [] })
 
   test('asks for the location again', async ({ context, page }) => {
     await openPage(page, { pharmacies })
-    await attachScreen(page, 'location-refused')
 
-    await expect(page.getByText(locationMessage)).toBeVisible()
+    await expectLocationMessages(page, 'location-refused', refusedMessages)
 
     await context.grantPermissions(['geolocation'])
     await page.getByRole('button', { name: 'Try again' }).click()
     await attachScreen(page, 'location-allowed')
 
     await expect(page.getByRole('listitem')).toHaveCount(1)
-    await expect(page.getByText(locationMessage)).toBeHidden()
+    await expect(page.getByRole('alert')).toBeHidden()
   })
 
   test('shows the location message first when both fail', async ({ page }) => {
     await openPage(page, { pharmacies, answer: (route) => route.abort() })
     await attachScreen(page, 'both-failed')
 
-    await expect(page.getByText(locationMessage)).toBeVisible()
+    await expect(page.getByText(refusedMessages.en)).toBeVisible()
     await expect(page.getByText(fileMessage)).toBeHidden()
+  })
+})
+
+test.describe('on an iPhone without permission for the location', () => {
+  const { userAgent, viewport } = devices['iPhone 15']
+  test.use({ permissions: [], userAgent, viewport })
+
+  test("names the phone's settings on an iPhone", async ({ page }) => {
+    await openPage(page, { pharmacies })
+
+    await expectLocationMessages(page, 'location-refused-iphone', refusedOnIosMessages)
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  })
+})
+
+test.describe('on an iPad without permission for the location', () => {
+  const { viewport } = devices['iPad Pro 11']
+  test.use({ permissions: [], userAgent: devices['Desktop Safari'].userAgent, viewport })
+
+  test("names the phone's settings on an iPad that presents itself as a Mac", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
+    })
+    await openPage(page, { pharmacies })
+
+    await expectLocationMessages(page, 'location-refused-ipad', refusedOnIosMessages)
   })
 })
 
@@ -42,9 +100,8 @@ for (const [problem, code] of Object.entries(locationFailures)) {
       }
     }, code)
     await openPage(page, { pharmacies })
-    await attachScreen(page, 'location-failed')
 
-    await expect(page.getByText(locationMessage)).toBeVisible()
+    await expectLocationMessages(page, 'location-failed', notFoundMessages)
     await expect(page.locator('html')).toHaveAttribute('data-location-timeout', '15000')
 
     await page.evaluate(() => {
@@ -56,6 +113,16 @@ for (const [problem, code] of Object.entries(locationFailures)) {
     await expect(page.getByRole('listitem')).toHaveCount(1)
   })
 }
+
+test('says that the location is not found in a browser without geolocation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', { value: undefined })
+  })
+  await openPage(page, { pharmacies })
+
+  await expectLocationMessages(page, 'location-missing', notFoundMessages)
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+})
 
 const badAnswers: Record<string, (route: Route) => Promise<void>> = {
   'network failure': (route) => route.abort(),

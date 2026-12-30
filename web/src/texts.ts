@@ -16,7 +16,9 @@ type Texts = {
   onlyOpen: string
   leftOut: (count: number) => string
   noneOpen: string
-  noLocation: string
+  locationNotFound: string
+  locationRefused: string
+  locationRefusedIos: string
   fileFailed: string
   retry: string
   holidays: string
@@ -40,8 +42,11 @@ const en: Texts = {
   leftOut: (count) =>
     `Left out of the 10 nearest because their hours are unknown: ${count}`,
   noneOpen: 'No pharmacy with known hours is open now.',
-  noLocation:
-    "Phainder needs your location to find the nearest pharmacies. If you have blocked it, allow it for this page in your browser's settings.",
+  locationNotFound: "Your location couldn't be found. Try again in a moment.",
+  locationRefused:
+    "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
+  locationRefusedIos:
+    "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services. Check that Location Services is on, and that Safari Websites, or the browser you use, isn't set to Never.",
   fileFailed:
     "The list of pharmacies couldn't be loaded. Check your internet connection and try again.",
   retry: 'Try again',
@@ -66,8 +71,11 @@ const fi: Texts = {
   leftOut: (count) =>
     `10 lähimmästä jätetty pois, koska aukioloajat eivät ole tiedossa: ${count}`,
   noneOpen: 'Yksikään apteekki, jonka aukioloajat tiedetään, ei ole nyt avoinna.',
-  noLocation:
-    'Phainder tarvitsee sijaintisi löytääkseen lähimmät apteekit. Jos olet estänyt sijainnin, salli se tälle sivulle selaimen asetuksista.',
+  locationNotFound: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
+  locationRefused:
+    'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
+  locationRefusedIos:
+    'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että kohdan Safarin sivustot tai käyttämäsi selaimen asetuksena ei ole Ei koskaan.',
   fileFailed: 'Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.',
   retry: 'Yritä uudelleen',
   holidays: 'Aukioloajat voivat poiketa pyhäpäivinä.',
@@ -91,8 +99,11 @@ const sv: Texts = {
   leftOut: (count) =>
     `Utelämnade bland de 10 närmaste eftersom öppettiderna är okända: ${count}`,
   noneOpen: 'Inget apotek med kända öppettider är öppet nu.',
-  noLocation:
-    'Phainder behöver din plats för att hitta de närmaste apoteken. Om du har blockerat den kan du tillåta den för sidan i webbläsarens inställningar.',
+  locationNotFound: 'Din plats kunde inte hittas. Försök igen om en stund.',
+  locationRefused:
+    'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
+  locationRefusedIos:
+    'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Inställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att Safari-webbplatser, eller webbläsaren du använder, inte är inställd på Aldrig.',
   fileFailed:
     'Listan över apotek kunde inte laddas. Kontrollera internetanslutningen och försök igen.',
   retry: 'Försök igen',
