@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Position } from './distance.ts'
 import { Footer } from './Footer.tsx'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
-import { getLocation } from './location.ts'
+import { getLocation, wasRefused } from './location.ts'
 import { Notice } from './Notice.tsx'
 import { OldDataNotice } from './OldDataNotice.tsx'
 import { fetchPharmacyFile, type PharmacyFile } from './pharmacyFile.ts'
@@ -39,7 +39,8 @@ function Content({ location, file, language }: ContentProps) {
   const text = texts[language]
 
   if (location.state.status === 'failed') {
-    return <Notice message={text.noLocation} onRetry={location.retry} language={language} />
+    const message = wasRefused(location.state.error) ? text.noLocation : text.locationNotFound
+    return <Notice message={message} onRetry={location.retry} language={language} />
   }
   if (file.state.status === 'failed') {
     return <Notice message={text.fileFailed} onRetry={file.retry} language={language} />

@@ -16,6 +16,7 @@ type Texts = {
   onlyOpen: string
   leftOut: (count: number) => string
   noneOpen: string
+  locationNotFound: string
   noLocation: string
   fileFailed: string
   retry: string
@@ -40,6 +41,7 @@ const en: Texts = {
   leftOut: (count) =>
     `Left out of the 10 nearest because their hours are unknown: ${count}`,
   noneOpen: 'No pharmacy with known hours is open now.',
+  locationNotFound: "Your location couldn't be found. Try again in a moment.",
   noLocation:
     "Phainder needs your location to find the nearest pharmacies. If you have blocked it, allow it for this page in your browser's settings.",
   fileFailed:
@@ -66,6 +68,7 @@ const fi: Texts = {
   leftOut: (count) =>
     `10 lähimmästä jätetty pois, koska aukioloajat eivät ole tiedossa: ${count}`,
   noneOpen: 'Yksikään apteekki, jonka aukioloajat tiedetään, ei ole nyt avoinna.',
+  locationNotFound: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
   noLocation:
     'Phainder tarvitsee sijaintisi löytääkseen lähimmät apteekit. Jos olet estänyt sijainnin, salli se tälle sivulle selaimen asetuksista.',
   fileFailed: 'Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.',
@@ -91,6 +94,7 @@ const sv: Texts = {
   leftOut: (count) =>
     `Utelämnade bland de 10 närmaste eftersom öppettiderna är okända: ${count}`,
   noneOpen: 'Inget apotek med kända öppettider är öppet nu.',
+  locationNotFound: 'Din plats kunde inte hittas. Försök igen om en stund.',
   noLocation:
     'Phainder behöver din plats för att hitta de närmaste apoteken. Om du har blockerat den kan du tillåta den för sidan i webbläsarens inställningar.',
   fileFailed:

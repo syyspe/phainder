@@ -11,3 +11,9 @@ export function getLocation(): Promise<Position> {
     )
   })
 }
+
+/** Takes an error from `getLocation`. */
+export function wasRefused(error: Error): boolean {
+  const { code } = error.cause as GeolocationPositionError
+  return code === GeolocationPositionError.PERMISSION_DENIED
+}
