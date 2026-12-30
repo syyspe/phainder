@@ -97,20 +97,47 @@ understands. Everything else is `null`, never a guess.
 `npm --prefix data start` runs @file data/src/main.ts, which writes
 `data/dist/pharmacies.json`:
 
-1. `fetchElements` in @file data/src/overpass.ts asks the Overpass API for every
-   `amenity=pharmacy` in Finland. An error status, a body that isn't JSON or has
-   no list of elements, and a `remark` are all errors. A `remark` is how Overpass
-   reports a query that timed out, with status 200.
-2. `runJob` in @file data/src/job.ts stops if there are fewer than 700
-   pharmacies, because the answer is then probably incomplete.
+1. `fetchElements` in @file data/src/overpass.ts asks an Overpass server for every
+   `amenity=pharmacy` in Finland, and returns the first good answer. See
+   [The servers](#the-servers).
+2. `runJob` in @file data/src/job.ts runs these steps, and
+   returns the counts, the server's name and the errors of any server that failed.
 3. `toPharmacy` in @file data/src/pharmacy.ts converts each one. Phone and website
    fall back to the `contact:` tags. A website that isn't a single `http` or
    `https` address is left out.
 4. The file is written last, so a run that fails a check keeps the old one.
 
-Only `main.ts` handles errors: it logs the error once and exits 1. There is no
-retry. Logs are JSON lines on stderr, and `LOG_LEVEL` sets the level. The last
-line of a good run has the number of pharmacies and of unknown hours.
+Only `main.ts` handles a failed run: it logs the error once and exits 1. Logs are
+JSON lines on stderr, and `LOG_LEVEL` sets the level:
+
+- **A good run** ends with a line that has the server, the number of pharmacies and
+  the number of unknown hours. If the first server failed, a warning before it says
+  why.
+- **A failed run** ends with one error. If no server gave a good answer, its
+  `aggregateErrors` has each server's error.
+
+### The servers
+
+They are asked in this order:
+
+1. Private.coffee: `https://overpass.private.coffee/api/interpreter`
+2. VK Maps: `https://maps.vk.com/osm/tools/overpass/api/interpreter`
+
+The second is asked only if the first gives no good answer. These all count as
+that:
+
+- no connection, or one that breaks off
+- no complete answer in 120 seconds
+- an error status; 504 often means that the server is too busy
+- a body that isn't JSON, or has no list of elements
+- a `remark`, which is how Overpass reports a query that timed out, with status 200
+- fewer than 700 pharmacies, because the answer is then probably incomplete
+
+No server is asked twice in a run. Both can be too busy at once; the run then fails,
+and the next day's run tries again.
+
+`overpass-api.de` isn't used, because its policy doesn't allow this kind of use.
+Each request names the project and the repo's address in its `User-Agent`.
 
 ## Publishing
 

@@ -1,6 +1,18 @@
 import type { OsmElement } from './pharmacy.ts'
 
-const url = 'https://overpass-api.de/api/interpreter'
+type Server = { name: string; url: string }
+
+// In the order they are asked. Both may be used in any project, unlike overpass-api.de.
+const servers: Server[] = [
+  { name: 'Private.coffee', url: 'https://overpass.private.coffee/api/interpreter' },
+  { name: 'VK Maps', url: 'https://maps.vk.com/osm/tools/overpass/api/interpreter' },
+]
+
+// OpenStreetMap had 786 on 2026-12-30. Far fewer means that the answer is incomplete.
+const minimumPharmacies = 700
+
+// Two servers have to fit in the 5 minutes that pages.yml gives the job.
+const timeLimitMs = 120_000
 
 const query = `
 [out:json][timeout:120];
@@ -11,33 +23,62 @@ out center tags;
 
 type OverpassBody = { elements?: unknown; remark?: string } | null
 
-export async function fetchElements(): Promise<OsmElement[]> {
-  const response = await sendQuery()
-  if (!response.ok) throw new Error(`Overpass answered with status ${response.status}`)
+/** `failures` holds the errors of the servers that were asked before `server`. */
+type FetchResult = { server: string; elements: OsmElement[]; failures: unknown[] }
 
-  const body = parseBody(await response.text())
+export async function fetchElements(): Promise<FetchResult> {
+  const failures: unknown[] = []
+  for (const server of servers) {
+    try {
+      const elements = await askServer(server)
+      return { server: server.name, elements, failures }
+    } catch (err) {
+      failures.push(err)
+    }
+  }
+  throw new AggregateError(failures, 'No Overpass server gave a usable answer')
+}
+
+async function askServer(server: Server): Promise<OsmElement[]> {
+  const { name } = server
+  const response = await sendQuery(server)
+  if (!response.ok) throw new Error(`${name} answered with status ${response.status}`)
+
+  const body = parseBody(name, response.text)
   // This is how Overpass reports a query that timed out, with status 200.
-  if (body?.remark) throw new Error(`Overpass did not finish the query: ${body.remark}`)
-  if (!Array.isArray(body?.elements)) throw new Error('Overpass answered without a list of elements')
+  if (body?.remark) throw new Error(`${name} did not finish the query: ${body.remark}`)
+  if (!Array.isArray(body?.elements)) {
+    throw new Error(`${name} answered without a list of elements`)
+  }
+  if (body.elements.length < minimumPharmacies) {
+    throw new Error(
+      `${name} returned ${body.elements.length} pharmacies, fewer than the minimum of ${minimumPharmacies}`,
+    )
+  }
   return body.elements
 }
 
-async function sendQuery(): Promise<Response> {
+type Answer = { ok: boolean; status: number; text: string }
+
+async function sendQuery({ name, url }: Server): Promise<Answer> {
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { 'User-Agent': 'pharmacy-data-job' },
+      headers: { 'User-Agent': 'phainder (+https://github.com/syyspe/phainder)' },
       body: new URLSearchParams({ data: query }),
+      signal: AbortSignal.timeout(timeLimitMs),
     })
+    // Read here, because the connection can also break while the body arrives.
+    return { ok: response.ok, status: response.status, text: await response.text() }
   } catch (cause) {
-    throw new Error('Could not reach Overpass', { cause })
+    throw new Error(`Could not reach ${name}`, { cause })
   }
 }
 
-function parseBody(text: string): OverpassBody {
+function parseBody(name: string, text: string): OverpassBody {
   try {
     return JSON.parse(text)
   } catch (cause) {
-    throw new Error('Overpass answered with a body that is not JSON', { cause })
+    throw new Error(`${name} answered with a body that is not JSON`, { cause })
   }
 }
