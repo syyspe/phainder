@@ -1,6 +1,6 @@
 # Architecture
 
-<!-- sources: web/index.html web/src/main.tsx web/package.json web/vite.config.ts web/playwright.config.ts -->
+<!-- sources: web/index.html web/src/main.tsx web/package.json web/vite.config.ts web/playwright.config.ts ios/project.yml ios/Phainder/PhainderApp.swift -->
 
 Up: [content plan](content-plan.md)
 
@@ -14,14 +14,14 @@ for the web and one for iOS, showing the same pharmacy data.
 - `web/` — the web app, in React and TypeScript, built with Vite and styled
   with Tailwind CSS. It lists the pharmacies nearest to the user. Details:
   [web app](subsystems/web-app/README.md).
-- `ios/` — the native SwiftUI app. Not created yet. It will be built, tested
-  and screenshotted in GitHub Actions on a macOS runner; that workflow isn't
-  written yet either.
+- `ios/` — the native SwiftUI app. So far it is only a start screen. A GitHub
+  Actions workflow builds and tests it on a macOS runner and keeps its
+  screenshots. Details: [iOS app](subsystems/ios-app/README.md).
 - `data/` — the data job, in TypeScript, which Node runs directly. It makes the
   pharmacy JSON file from OpenStreetMap data. Details:
   [pharmacy data](subsystems/pharmacy-data/README.md).
 
-One GitHub Actions workflow publishes the web app and the file together on
+Another GitHub Actions workflow publishes the web app and the file together on
 GitHub Pages. It runs daily with new data, and when the web app changes on
 `master`, with the file that is already published:
 [publishing](subsystems/pharmacy-data/README.md#publishing).
@@ -34,6 +34,9 @@ GitHub Pages. It runs daily with new data, and when the web app changes on
 - **Browser tests:** `web/playwright.config.ts` starts its own dev server on
   port 5183 and runs the tests in `web/e2e/`. They answer the request for the
   file themselves.
+- **iOS app:** `ios/Phainder/PhainderApp.swift` shows `ContentView`. XcodeGen makes
+  the Xcode project from `ios/project.yml`.
+- **iOS build and tests:** `.github/workflows/ios.yml`, on pull requests.
 - **Data job:** `npm --prefix data start` runs `data/src/main.ts`.
 - **Age check:** `npm --prefix data run check-age` runs `data/src/checkAge.ts`,
   for the publishing workflow.
@@ -41,10 +44,11 @@ GitHub Pages. It runs daily with new data, and when the web app changes on
 ## How the parts talk
 
 The apps share no code and never call each other, and there is no backend. The
-job writes one static JSON file and both apps read it. Opening hours are
+job writes one static JSON file for both apps to read. Opening hours are
 simplified in the job, so neither app interprets raw opening hours.
 
-The web app reads the file from its own site. The iOS app isn't built yet.
+The web app reads the file from its own site. The iOS app doesn't
+read it yet.
 
 ## Contracts and compatibility
 
