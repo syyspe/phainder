@@ -48,8 +48,10 @@ function Content({ location, file, language }: ContentProps) {
   const text = texts[language]
 
   if (location.state.status === 'failed') {
-    const message = locationMessage(location.state.error, language)
-    return <Notice message={message} onRetry={location.retry} language={language} />
+    const { error } = location.state
+    // WebKit keeps a refusal until the page is reloaded, so asking again isn't enough.
+    const retry = wasRefused(error) ? () => window.location.reload() : location.retry
+    return <Notice message={locationMessage(error, language)} onRetry={retry} language={language} />
   }
   if (file.state.status === 'failed') {
     return <Notice message={text.fileFailed} onRetry={file.retry} language={language} />
