@@ -16,7 +16,7 @@ export const test = base.extend({
 /** A Wednesday at noon in Finland. */
 export const wednesdayNoon = '2026-12-30T10:00:00Z'
 
-const closedWeek: Week = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] }
+export const closedWeek: Week = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] }
 
 export function openOnWednesday(opens: string, closes: string): Week {
   return { ...closedWeek, wed: [{ opens, closes }] }
