@@ -12,8 +12,9 @@ export function getLocation(): Promise<Position> {
   })
 }
 
-/** Takes an error from `getLocation`. */
+/** Takes an error from `getLocation`. It has no cause in a browser without geolocation. */
 export function wasRefused(error: Error): boolean {
+  if (!error.cause) return false
   const { code } = error.cause as GeolocationPositionError
   return code === GeolocationPositionError.PERMISSION_DENIED
 }
