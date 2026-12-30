@@ -22,3 +22,23 @@ test('names a pharmacy that has no name', async ({ page }) => {
 
   await expect(page.getByRole('listitem').getByRole('heading')).toHaveText('Pharmacy')
 })
+
+test('shows the nearest pharmacy as a road sign', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const name = 'Keskussairaalan yliopistoapteekki'
+  const address = { street: 'Vanhankaupunginkoskenrannantie 123', postcode: '00100', city: 'Helsinki' }
+  await openPage(page, { pharmacies: [1, 2, 3].map((step) => pharmacyAt(step, { name, address })) })
+  await attachScreen(page, 'road-sign-phone')
+
+  const entries = page.getByRole('listitem')
+  await expect(entries.nth(0)).toHaveCSS('background-color', 'rgb(11, 77, 162)')
+  await expect(entries.nth(1)).not.toHaveCSS('background-color', 'rgb(11, 77, 162)')
+
+  const loadedFonts = await page.evaluate(() =>
+    [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family),
+  )
+  expect(loadedFonts.join()).toContain('Overpass Variable')
+
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(pageWidth).toBe(360)
+})
