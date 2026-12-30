@@ -38,6 +38,8 @@ failed run mean little.
 7. Only failures of the servers are let through. A bug in the job or a failed
    install fails the run at once, whatever the data's age. The app is still
    published with the earlier file, as today.
+8. Only the nightly run, or one started by hand, asks the servers. A push publishes
+   the app with the pharmacy file that is already on the site.
 
 ## Approach
 
