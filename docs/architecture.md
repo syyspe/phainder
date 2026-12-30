@@ -22,7 +22,8 @@ for the web and one for iOS, showing the same pharmacy data.
   [pharmacy data](subsystems/pharmacy-data/README.md).
 
 One GitHub Actions workflow publishes the web app and the file together on
-GitHub Pages, daily and when either part changes on `master`:
+GitHub Pages. It runs daily with new data, and when the web app changes on
+`master`, with the file that is already published:
 [publishing](subsystems/pharmacy-data/README.md#publishing).
 
 ## Entry points
@@ -34,6 +35,8 @@ GitHub Pages, daily and when either part changes on `master`:
   port 5183 and runs the tests in `web/e2e/`. They answer the request for the
   file themselves.
 - **Data job:** `npm --prefix data start` runs `data/src/main.ts`.
+- **Age check:** `npm --prefix data run check-age` runs `data/src/checkAge.ts`,
+  for the publishing workflow.
 
 ## How the parts talk
 
