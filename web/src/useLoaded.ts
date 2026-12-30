@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react'
 
-/** The loaded value, or null until it is ready. */
-export function useLoaded<T>(load: () => Promise<T>): T | null {
-  const [value, setValue] = useState<T | null>(null)
+type State<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; value: T }
+
+type Loaded<T> = { state: State<T>; retry: () => void }
+
+/** The only place that catches errors: it logs each failure once, and the page shows a message. */
+export function useLoaded<T>(load: () => Promise<T>): Loaded<T> {
+  const [state, setState] = useState<State<T>>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(1)
 
   useEffect(() => {
-    load().then(setValue)
-  }, [load])
+    load().then(
+      (value) => setState({ status: 'ready', value }),
+      (error) => {
+        console.error('Loading failed', error)
+        setState({ status: 'failed' })
+      },
+    )
+  }, [load, attempt])
 
-  return value
+  function retry() {
+    setState({ status: 'loading' })
+    setAttempt(attempt + 1)
+  }
+
+  return { state, retry }
 }

@@ -37,12 +37,17 @@ macOS run on the PR has passed and its screenshots have been looked at.
 - Errors: in the data job, code throws a plain `Error` with a specific message
   and keeps the `cause`. `data/src/main.ts` is the only place that handles
   them: it logs the error once, with its stack, and exits 1; success exits 0.
-  Not decided yet for the apps: the first plan that adds a boundary to one
-  decides its contract; see the `error-handling` skill.
+  In the web app, code also throws an `Error` with a specific message and the
+  `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
+  then shows a message in the user's language with a "Try again" button, never
+  the error's own text. Not decided yet for iOS: its first plan that adds a
+  boundary decides; see the `error-handling` skill.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
-  and one at the finish. Not decided yet for the apps: decided in the same
-  plan as their `Errors:`; see the `logging` skill.
+  and one at the finish. The web app has no log server: `useLoaded.ts` writes
+  one `console.error` per failure, with a fixed message and the error, and
+  nothing else logs. The user's position is never logged. Not decided yet for
+  iOS: decided in the same plan as its `Errors:`; see the `logging` skill.
 - UI: Finnish road signs. The first pharmacy in the list is a large blue sign
   with a thin white line inside its edge, and its distance is the biggest thing
   on the page. It is the only bold element; the rest are plain rows. Colours and

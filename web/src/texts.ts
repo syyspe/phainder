@@ -14,6 +14,9 @@ type Texts = {
   onlyOpen: string
   leftOut: (count: number) => string
   noneOpen: string
+  noLocation: string
+  fileFailed: string
+  retry: string
   holidays: string
 }
 
@@ -32,6 +35,11 @@ const en: Texts = {
   leftOut: (count) =>
     `Left out of the 10 nearest because their hours are unknown: ${count}`,
   noneOpen: 'No pharmacy with known hours is open now.',
+  noLocation:
+    "Phainder needs your location to find the nearest pharmacies. If you have blocked it, allow it for this page in your browser's settings.",
+  fileFailed:
+    "The list of pharmacies couldn't be loaded. Check your internet connection and try again.",
+  retry: 'Try again',
   holidays: 'Hours on public holidays may differ.',
 }
 
