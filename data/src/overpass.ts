@@ -11,6 +11,9 @@ const servers: Server[] = [
 // OpenStreetMap had 786 on 2026-12-30. Far fewer means that the answer is incomplete.
 const minimumPharmacies = 700
 
+// Two servers have to fit in the 5 minutes that pages.yml gives the job.
+const timeLimitMs = 120_000
+
 const query = `
 [out:json][timeout:120];
 area["ISO3166-1"="FI"]->.finland;
@@ -41,7 +44,7 @@ async function askServer(server: Server): Promise<OsmElement[]> {
   const response = await sendQuery(server)
   if (!response.ok) throw new Error(`${name} answered with status ${response.status}`)
 
-  const body = parseBody(name, await response.text())
+  const body = parseBody(name, response.text)
   // This is how Overpass reports a query that timed out, with status 200.
   if (body?.remark) throw new Error(`${name} did not finish the query: ${body.remark}`)
   if (!Array.isArray(body?.elements)) {
@@ -55,13 +58,18 @@ async function askServer(server: Server): Promise<OsmElement[]> {
   return body.elements
 }
 
-async function sendQuery({ name, url }: Server): Promise<Response> {
+type Answer = { ok: boolean; status: number; text: string }
+
+async function sendQuery({ name, url }: Server): Promise<Answer> {
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 'User-Agent': 'phainder (+https://github.com/syyspe/phainder)' },
       body: new URLSearchParams({ data: query }),
+      signal: AbortSignal.timeout(timeLimitMs),
     })
+    // Read here, because the connection can also break while the body arrives.
+    return { ok: response.ok, status: response.status, text: await response.text() }
   } catch (cause) {
     throw new Error(`Could not reach ${name}`, { cause })
   }
