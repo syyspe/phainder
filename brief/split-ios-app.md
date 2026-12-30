@@ -25,9 +25,8 @@ or the web app.
 ### How an iOS change is checked
 
 There is no Mac and no Apple Developer membership, so nothing is tried on a real
-iPhone. A change is verified when its macOS run on the PR has passed and its
-screenshots have been looked at. The local commands in `CLAUDE.md` don't cover
-iOS.
+iPhone. The `iOS` part of `CLAUDE.md` says how a change is verified, and how to do
+it with few macOS runs.
 
 ### Same rules as the web app
 
@@ -75,5 +74,8 @@ They run one after the other: 008, 009 and 010 change the same screen.
   version (2026-12-30)
 - The language is chosen in iOS, not in the app — it is the usual way on iOS and
   needs no code; a switch as on the web was rejected (2026-12-30)
+- No red step on iOS: the tests are committed with the code, and the first run is when
+  the draft PR is opened — macOS runners are too slow to get for a run that is meant
+  to fail; `CLAUDE.md` has the rule (2026-12-30)
 - Directions open Apple Maps — it needs no other app; Google Maps, as on the web,
   was rejected (2026-12-30)

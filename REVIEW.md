@@ -75,7 +75,8 @@ Do not review, or review at reduced strictness:
   `web/test-results/`, `web/playwright-report/`, `data/package-lock.json`,
   `data/dist/`, `data/node_modules/`
 - Already caught by lint: what oxlint reports (`web/.oxlintrc.json`,
-  `data/.oxlintrc.json`). No formatter is set up yet
+  `data/.oxlintrc.json`), and SwiftLint for `ios/` (the `iOS` workflow). No
+  formatter is set up yet
 
 ## Response loop
 

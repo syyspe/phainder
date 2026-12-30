@@ -11,8 +11,8 @@ git pathspecs, separated by spaces: a directory ends in `/`, wildcards follow
 git's pathspec rules. Binary files are never counted, whatever they're named.
 
 ```inventory
-include: web/src/ web/index.html web/package.json web/vite.config.ts web/playwright.config.ts data/src/ data/package.json .github/workflows/pages.yml
-exclude: web/src/*.test.* data/src/*.test.*
+include: web/src/ web/index.html web/package.json web/vite.config.ts web/playwright.config.ts data/src/ data/package.json ios/ .github/workflows/pages.yml .github/workflows/ios.yml
+exclude: web/src/*.test.* data/src/*.test.* ios/PhainderTests/ ios/PhainderUITests/
 open:
 ```
 
@@ -24,9 +24,8 @@ open:
 
 Excluded on purpose:
 
-- `web/src/*.test.*`, `data/src/*.test.*` — tests, which describe themselves
-
-`ios/` joins `include` when it exists.
+- `web/src/*.test.*`, `data/src/*.test.*`, `ios/PhainderTests/`,
+  `ios/PhainderUITests/` — tests, which describe themselves
 
 ## Entry points
 
@@ -40,6 +39,8 @@ a manifest, build config or CI file adds or removes one.
 | `web/playwright.config.ts` | `web/package.json` (`test:e2e`) | Browser tests, with their own dev server |
 | `data/src/main.ts` | `data/package.json` (`start`) | The data job |
 | `data/src/checkAge.ts` | `data/package.json` (`check-age`) | The check of the published file's age, when no server answered |
+| `ios/Phainder/PhainderApp.swift` | `ios/project.yml` (target `Phainder`) | The iOS app |
+| `.github/workflows/ios.yml` | itself: a pull request that changes `ios/` or the workflow | Lints, builds and tests the iOS app, and keeps its screenshots |
 | `.github/workflows/pages.yml` | itself: a push to `master`, daily, or by hand | Builds the web app and publishes it with the pharmacy file. Runs the data job first, except after a push |
 
 ## Index
@@ -60,6 +61,7 @@ keep by hand.
 
 | Doc | Status | Covers |
 |---|---|---|
+| [ios-app](subsystems/ios-app/README.md) | Done | The Xcode project, the workflow that builds and tests the app, and how its screenshots are kept |
 | [pharmacy-data](subsystems/pharmacy-data/README.md) | Done | The format of the pharmacy file, how the job makes it, and how it and the web app are published |
 | [web-app](subsystems/web-app/README.md) | Done | How the list, opening status, filter, failures and languages work |
 

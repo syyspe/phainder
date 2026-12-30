@@ -1,0 +1,105 @@
+name: iOS
+
+# Builds the iOS app and tests it on an iPhone simulator, because it can't be built on
+# the Linux machine it is developed on.
+#
+# Pinned here: the runner, Xcode, the simulator and its iOS version, XcodeGen and
+# SwiftLint. The runner's image itself can't be pinned. If a new image drops this Xcode
+# or simulator, the run fails: pick new values from the image's list of software,
+#   https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md
+
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+# macOS runners can take many minutes to start, so a new push cancels the run before it.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+# Names the shell, which also makes a step fail when the left side of a pipe fails.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install SwiftLint
+        env:
+          URL: https://github.com/realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_amd64.zip
+          SHA256: caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/swiftlint.zip" "$URL"
+          echo "$SHA256  $RUNNER_TEMP/swiftlint.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/swiftlint.zip" -d "$RUNNER_TEMP/swiftlint"
+
+      - name: Lint
+        run: '"$RUNNER_TEMP/swiftlint/swiftlint-static" lint --strict ios'
+
+  test:
+    needs: lint # so that a lint error doesn't use a macOS runner
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=26.5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Generate the Xcode project
+        env:
+          URL: https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/xcodegen.zip" "$URL"
+          echo "$SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec ios/project.yml
+
+      - name: Build
+        run: >-
+          xcodebuild build-for-testing
+          -project ios/Phainder.xcodeproj -scheme Phainder -destination "$DESTINATION"
+          | xcbeautify --renderer github-actions
+
+      - name: Test
+        id: test
+        run: >-
+          xcodebuild test-without-building
+          -project ios/Phainder.xcodeproj -scheme Phainder -destination "$DESTINATION"
+          -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Phainder.xcresult"
+          | xcbeautify --renderer github-actions
+
+      # Also when a test failed, but not when the tests never ran.
+      - name: Export the screenshots
+        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        run: |
+          exported="$RUNNER_TEMP/attachments"
+          mkdir "$RUNNER_TEMP/screenshots"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Phainder.xcresult" --output-path "$exported"
+          cat "$exported/manifest.json"
+          # The test's name for an attachment comes back as <name>_<number>_<UUID>.png.
+          jq -r '.[].attachments[]
+            | select(.exportedFileName | endswith(".png"))
+            | [.exportedFileName, (.suggestedHumanReadableName | sub("_[0-9]+_[0-9A-Fa-f-]+\\.png$"; ""))]
+            | @tsv' "$exported/manifest.json" |
+            while IFS=$'\t' read -r file name; do
+              cp "$exported/$file" "$RUNNER_TEMP/screenshots/$name.png"
+            done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        with:
+          name: ios-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: error

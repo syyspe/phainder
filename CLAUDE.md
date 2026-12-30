@@ -20,20 +20,44 @@ verifier, Stage 4 and the autopilot run it after Test when it's set.
 Expected healthy output for tests: every file and test "passed", none failed,
 exit 0.
 
-The iOS app can't be built on this Linux machine. GitHub Actions builds it,
-runs its tests and takes its screenshots on a macOS runner; that workflow is
-not written yet, and comes with the first plan that creates `ios/`. The
-commands above don't cover iOS, so an iOS change is verified only when its
-macOS run on the PR has passed and its screenshots have been looked at.
+### iOS
+
+The iOS app can't be built on this Linux machine. The `iOS` workflow
+(`.github/workflows/ios.yml`) builds it, tests it on a simulator and keeps its
+screenshots, on every push to a PR that changes `ios/` or the workflow. An iOS
+change is verified when the run of the PR's last commit has passed and its
+screenshots have been looked at.
+
+- Follow a run: `gh pr checks --watch`. Why it failed:
+  `gh run view <id> --log-failed`. The screenshots:
+  `gh run download <id> -n ios-screenshots -D <new folder>`
+- Few runs: a macOS runner can take over 10 minutes to start. A push cancels the
+  run before it, and a push that changes only docs starts one too, so push
+  commits together
+- Build: no red step and no `Red:` commits for iOS, whatever the `sdlc` and
+  `simple-code` skills say. Each step still gets its tests, committed with its code.
+  Push nothing until every step is committed; then open the draft PR, which starts
+  one run. Fix everything that run finds, push the fixes together, and run again only
+  if there were any. The `verifier` and reviews don't report the missing `Red:`
+  commits
+- Ship: the branch is already published, so sync with `git merge origin/HEAD`, not
+  a rebase. Push and wait for the run before `proof.py`. Then update the draft's
+  description and mark it ready, instead of `gh pr create`
+- Proof: entries for iOS are `gh` commands on the run of `HEAD`; `e2e` entries are
+  only for the web
+- The autopilot can't build an iOS stream: it doesn't push while it builds
 
 ## Conventions
 
 - Language/runtime: web and the data job are TypeScript 7.1.2 on Node 26.15.1,
-  which runs the job's files directly; iOS is Swift
+  which runs the job's files directly; iOS is Swift 6, for iOS 26 and later
 - Framework: web is React 19.3.1, Vite 8.4.6 and Tailwind CSS 4.3.5; iOS is
   SwiftUI
 - Unit tests sit beside the code as `web/src/**/*.test.{ts,tsx}` and
-  `data/src/*.test.ts`; browser tests are `web/e2e/*.spec.ts`
+  `data/src/*.test.ts`; browser tests are `web/e2e/*.spec.ts`. iOS has unit tests
+  in `ios/PhainderTests/`, with Swift Testing, and UI tests in
+  `ios/PhainderUITests/`, with XCTest. A UI test attaches a screenshot of each
+  screen, with a unique kebab-case name, before its assertions
 - Errors: in the data job, code throws a plain `Error` with a specific message
   and keeps the `cause`. `data/src/overpass.ts` throws a `ServerError` when a
   server gives no usable answer, and catches only that, to try the next server
@@ -71,7 +95,8 @@ macOS run on the PR has passed and its screenshots have been looked at.
 
 - `web/` — the web app: code in `src/`, browser tests in `e2e/`, static files
   in `public/`
-- `ios/` — the native SwiftUI app; not created yet
+- `ios/` — the native SwiftUI app. XcodeGen makes the Xcode project from
+  `project.yml`; the project itself isn't committed
 - `data/` — the data job: fetches the pharmacies from OpenStreetMap and writes
   the JSON file both apps read
 - The two apps share no code, and there is no backend. Both read one static
