@@ -30,7 +30,8 @@ New, in `web/src/`, each `.ts` with its test beside it:
 - `useLoaded.ts` — hook: loading, failed or ready, with retry; the one place
   that catches errors (tested by e2e only)
 - `PharmacyList.tsx`, `PharmacyEntry.tsx`, `Notice.tsx`, `Footer.tsx`,
-  `LanguageSwitch.tsx` — the page's parts
+  `LanguageSwitch.tsx`, `OpeningStatus.tsx` — the page's parts
+- `useNow.ts` — hook: the current time, updated every minute (tested by e2e only)
 
 Changed or removed:
 
@@ -48,7 +49,7 @@ Changed or removed:
   uses the file's types from `src/` and the tests run code in the page
 - `web/package.json`, `web/package-lock.json` — adds
   `@fontsource-variable/overpass` (OFL-1.1, served from our own site)
-- `web/e2e/nearest.spec.ts`, `web/e2e/problems.spec.ts`,
+- `web/e2e/nearest.spec.ts`, `web/e2e/status.spec.ts`, `web/e2e/problems.spec.ts`,
   `web/e2e/languages.spec.ts`, `web/e2e/fixture.ts` — new. The fixture answers
   the file request with `page.route`, and sets the position, the language and
   the clock
@@ -67,8 +68,8 @@ or more is shown as `1 km`, never `1000 m`. Numbers are formatted with
 `opens <= now < closes` for one of today's times, else closed. "Now" is the
 weekday and `HH:MM` that `Intl.DateTimeFormat` gives for `Europe/Helsinki`, so
 the texts compare directly, also with `"24:00"`. Today's hours are shown as they
-are in the file (`9:00` stays `09:00`), several times separated by a comma. The
-page works out the status again every minute.
+are in the file (`9:00` stays `09:00`), several times separated by a comma. With
+no times today, "Closed all day today" replaces "Closed now". The page works out the status again every minute.
 
 **Filter.** A checkbox, off at first. On, it shows the 10 nearest *open*
 pharmacies, however far. The line counts the pharmacies with unknown hours among
