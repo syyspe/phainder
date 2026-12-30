@@ -25,9 +25,17 @@ targets:
     settings:
       base:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  PhainderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [PhainderTests]
+    dependencies:
+      - target: Phainder
 
 schemes:
   Phainder:
     build:
       targets:
         Phainder: all
+    test:
+      targets: [PhainderTests]

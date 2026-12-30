@@ -62,6 +62,13 @@ jobs:
 
       - name: Build
         run: >-
-          xcodebuild build
+          xcodebuild build-for-testing
           -project ios/Phainder.xcodeproj -scheme Phainder -destination "$DESTINATION"
+          | xcbeautify --renderer github-actions
+
+      - name: Test
+        run: >-
+          xcodebuild test-without-building
+          -project ios/Phainder.xcodeproj -scheme Phainder -destination "$DESTINATION"
+          -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Phainder.xcresult"
           | xcbeautify --renderer github-actions
