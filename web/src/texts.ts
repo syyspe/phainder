@@ -18,6 +18,7 @@ type Texts = {
   noneOpen: string
   locationNotFound: string
   locationRefused: string
+  locationRefusedIos: string
   fileFailed: string
   retry: string
   holidays: string
@@ -44,6 +45,8 @@ const en: Texts = {
   locationNotFound: "Your location couldn't be found. Try again in a moment.",
   locationRefused:
     "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
+  locationRefusedIos:
+    "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services. Check that Location Services is on, and that Safari Websites, or the browser you use, isn't set to Never.",
   fileFailed:
     "The list of pharmacies couldn't be loaded. Check your internet connection and try again.",
   retry: 'Try again',
@@ -71,6 +74,8 @@ const fi: Texts = {
   locationNotFound: 'Sijaintiasi ei löytynyt. Yritä hetken kuluttua uudelleen.',
   locationRefused:
     'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
+  locationRefusedIos:
+    'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että kohdan Safarin sivustot tai käyttämäsi selaimen asetuksena ei ole Ei koskaan.',
   fileFailed: 'Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.',
   retry: 'Yritä uudelleen',
   holidays: 'Aukioloajat voivat poiketa pyhäpäivinä.',
@@ -97,6 +102,8 @@ const sv: Texts = {
   locationNotFound: 'Din plats kunde inte hittas. Försök igen om en stund.',
   locationRefused:
     'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
+  locationRefusedIos:
+    'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Inställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att Safari-webbplatser, eller webbläsaren du använder, inte är inställd på Aldrig.',
   fileFailed:
     'Listan över apotek kunde inte laddas. Kontrollera internetanslutningen och försök igen.',
   retry: 'Försök igen',

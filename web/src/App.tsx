@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isIphoneOrIpad } from './device.ts'
 import type { Position } from './distance.ts'
 import { Footer } from './Footer.tsx'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
@@ -39,7 +40,7 @@ function Content({ location, file, language }: ContentProps) {
   const text = texts[language]
 
   if (location.state.status === 'failed') {
-    const message = wasRefused(location.state.error) ? text.locationRefused : text.locationNotFound
+    const message = locationMessage(location.state.error, language)
     return <Notice message={message} onRetry={location.retry} language={language} />
   }
   if (file.state.status === 'failed') {
@@ -56,6 +57,12 @@ function Content({ location, file, language }: ContentProps) {
       <PharmacyList pharmacies={pharmacies} location={location.state.value} language={language} />
     </>
   )
+}
+
+function locationMessage(error: Error, language: Language): string {
+  const text = texts[language]
+  if (!wasRefused(error)) return text.locationNotFound
+  return isIphoneOrIpad(navigator) ? text.locationRefusedIos : text.locationRefused
 }
 
 export default App
