@@ -119,15 +119,16 @@ errors only.
 
 - New, unit, in Docker, `LinksTests`: the directions address of a pharmacy; a number with spaces and
   a hyphen; the first of two numbers separated by `;`; a number without `+`
-- Updated, unit, in Docker: `PharmacyFileTests`: a phone number read, and a missing one is `nil`, one that isn't text is rejected;
-  `NearestTests`: only the new argument
+- Updated, unit, in Docker: `PharmacyFileTests`: a phone number read, and a missing one is `nil`,
+  one that isn't text is rejected; `NearestTests`: only the new argument
 - New, UI, `LinkTests`:
   - `testLinksInFinnish`, `InSwedish`, `InEnglish` (`links-fi`, `-sv`, `-en`): pharmacy 1 has two
     numbers, 2 has none and no name. Both links of 1 are there, by their full VoiceOver labels, and
     are at least 44 × 44 pt; 2 has directions and no call link
   - `testLinksWithLargeText` (`links-large-text`): in Swedish, which has the longest word, at the largest
     size, both links can be tapped and stay inside the screen
-  - `testDirectionsOpenAppleMaps` (`directions-in-maps`): a tap brings `com.apple.Maps` to the front
+  - `testDirectionsOpenAppleMaps` (`directions-in-maps`): a tap brings `com.apple.Maps` to the front.
+    The test then refuses the location prompt of Maps, which would cover the next screenshots
 - Updated, UI: `ListTests` (the extra swipe)
 - Failure cases: no new boundary. A `phone` that isn't text → `PharmacyFileError.unreadable`, with
   the file message, as for any other field

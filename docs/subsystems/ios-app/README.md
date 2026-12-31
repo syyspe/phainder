@@ -179,6 +179,8 @@ start, so runs are kept few: `CLAUDE.md` says when to push.
   For XcodeGen, `minimumXcodeGenVersion` in `ios/project.yml` names the version too.
 - **Two screenshots with the same name overwrite each other**, so each name has to be
   unique among all the UI tests.
+- **A permission prompt stays on top until it is answered**, also over the next tests'
+  screenshots, and those tests can still pass. Maps shows one when a test opens it.
 - **A job can end without a runner.** GitHub then cancels `test` before its first step,
   and the run counts as failed although nothing was tested. Run it again.
 - **There is no navigation bar**, so nothing covers the list when it scrolls under the

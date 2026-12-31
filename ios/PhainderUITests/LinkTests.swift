@@ -50,6 +50,17 @@ final class LinkTests: XCTestCase {
         let mapsOpened = maps.wait(for: .runningForeground, timeout: 30)
         keepScreenshot("directions-in-maps", of: maps, showing: maps.windows.firstMatch)
         XCTAssertTrue(mapsOpened)
+
+        refuseLocation()
+        maps.terminate()
+    }
+
+    /// Maps asks for the location. Without an answer, the prompt would cover the screens of the next tests.
+    @MainActor
+    private func refuseLocation() {
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        alert.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Don")).firstMatch.tap() // "Don’t Allow"
     }
 
     /// The first pharmacy has two numbers. The second has none, and no name either.
