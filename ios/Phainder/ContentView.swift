@@ -63,7 +63,7 @@ struct ContentView: View {
             if user.isApproximate {
                 WarningView(message: "approximate", identifier: "approximate")
             }
-            PharmacyList(nearest: pickNearest(loaded.pharmacies, from: user.position))
+            PharmacyList(nearest: pickNearest(sortByDistance(loaded.pharmacies, from: user.position)))
         } else {
             Text("loading")
         }
