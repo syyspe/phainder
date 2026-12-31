@@ -37,11 +37,11 @@ final class ListTests: XCTestCase {
 
     @MainActor
     func testListFooter() {
-        // Noon in Finland on 30 December 2026.
-        let app = Scenario(fetchedAt: Date(timeIntervalSince1970: 1_798_624_800)).launch()
+        let app = Scenario(fetchedAt: Scenario.noon, now: Scenario.noon).launch()
         XCTAssertTrue(app.staticTexts["Esimerkkiapteekki"].waitForExistence(timeout: 10))
-        app.swipeUp(velocity: .fast)
-        app.swipeUp(velocity: .fast)
+        for _ in 1...3 {
+            app.swipeUp(velocity: .fast)
+        }
         let link = app.descendants(matching: .any)["openStreetMap"].firstMatch
         keepScreenshot("list-footer", of: app, showing: link)
 

@@ -1,6 +1,12 @@
 "heading" = "Lähimmät apteekit";
 "loading" = "Haetaan lähimpiä apteekkeja…";
 "noName" = "Apteekki";
+"open" = "Avoinna nyt";
+"closed" = "Nyt suljettu";
+"closedToday" = "Tänään suljettu koko päivän";
+"unknownHours" = "Aukioloajat eivät tiedossa";
+"hoursToday %@" = "Tänään %@";
+"holidays" = "Aukioloajat voivat poiketa pyhäpäivinä.";
 "straightLine" = "Etäisyydet on mitattu linnuntietä.";
 "fetched %@" = "Tiedot haettu %@";
 "locationNotFound" = "Sijaintiasi ei löytynyt. Tarkista, että sijainti on käytössä laitteen asetuksissa, ja yritä uudelleen.";
@@ -9,4 +15,4 @@
 "retry" = "Yritä uudelleen";
 "openSettings" = "Avaa Asetukset";
 "approximate" = "Phainder tietää vain likimääräisen sijaintisi, joten järjestys ja etäisyydet voivat olla väärin. Voit sallia tarkan sijainnin Asetuksista.";
-"oldData" = "Tiedot ovat yli viikon vanhoja, joten ne voivat olla vanhentuneita.";
+"oldData" = "Tiedot ovat yli viikon vanhoja, joten aukioloajat voivat olla vanhentuneita.";

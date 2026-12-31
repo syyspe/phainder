@@ -1,6 +1,12 @@
 "heading" = "Närmaste apotek";
 "loading" = "Söker närmaste apotek…";
 "noName" = "Apotek";
+"open" = "Öppet nu";
+"closed" = "Stängt nu";
+"closedToday" = "Stängt hela dagen i dag";
+"unknownHours" = "Öppettiderna är okända";
+"hoursToday %@" = "I dag %@";
+"holidays" = "Öppettiderna kan avvika på helgdagar.";
 "straightLine" = "Avstånden är fågelvägen.";
 "fetched %@" = "Uppgifterna hämtade %@";
 "locationNotFound" = "Din plats kunde inte hittas. Kontrollera att platstjänster är på i enhetens inställningar och försök igen.";
@@ -9,4 +15,4 @@
 "retry" = "Försök igen";
 "openSettings" = "Öppna Inställningar";
 "approximate" = "Phainder känner bara till din ungefärliga plats, så ordningen och avstånden kan vara fel. Du kan tillåta din exakta plats i Inställningar.";
-"oldData" = "Uppgifterna är över en vecka gamla, så de kan vara inaktuella.";
+"oldData" = "Uppgifterna är över en vecka gamla, så öppettiderna kan vara inaktuella.";

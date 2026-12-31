@@ -1,6 +1,12 @@
 "heading" = "Nearest pharmacies";
 "loading" = "Finding the nearest pharmacies…";
 "noName" = "Pharmacy";
+"open" = "Open now";
+"closed" = "Closed now";
+"closedToday" = "Closed all day today";
+"unknownHours" = "Hours unknown";
+"hoursToday %@" = "Today %@";
+"holidays" = "Hours on public holidays may differ.";
 "straightLine" = "Distances are in a straight line.";
 "fetched %@" = "Data fetched %@";
 "locationNotFound" = "Your location couldn't be found. Check that location is on in your device's settings, and try again.";
@@ -9,4 +15,4 @@
 "retry" = "Try again";
 "openSettings" = "Open Settings";
 "approximate" = "Phainder only has your approximate location, so the order and the distances may be wrong. You can allow your precise location in Settings.";
-"oldData" = "This data is more than a week old, so it may be out of date.";
+"oldData" = "This data is more than a week old, so the hours may be out of date.";
