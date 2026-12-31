@@ -93,7 +93,9 @@ message has replaced the list.
   app uses Google Maps; here Apple Maps needs no other app.
 - **Call** is there only if the file has a phone number. The job writes one at most, but
   if the file has several, separated by `;`, the first is called. Only its digits and `+`
-  go into the link. iOS asks the user to confirm the call.
+  go into the link. iOS asks the user to confirm the call. The job leaves out foreign and
+  premium-rate numbers, so the app
+  [doesn't check them itself](../pharmacy-data/README.md#how-the-job-works).
 
 VoiceOver reads the pharmacy's name after the link's text. The links are side by side,
 and one under the other at the accessibility text sizes. The simulator can't make calls,
