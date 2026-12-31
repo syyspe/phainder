@@ -24,6 +24,12 @@ const refusedOnIosMessages: Messages = {
   en: "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services. Check that Location Services is on, and that Safari Websites, or the browser you use, isn't set to Never.",
 }
 
+const refusedOnMacMessages: Messages = {
+  fi: 'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että käyttämäsi selain on luettelossa päällä. Salli sijainti myös selaimen asetuksista.',
+  sv: 'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Systeminställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att webbläsaren du använder är på i listan. Tillåt platsen även i webbläsarens inställningar.',
+  en: "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in System Settings → Privacy & Security → Location Services. Check that Location Services is on, and that the browser you use is on in the list. Allow it in your browser's settings too.",
+}
+
 /** Leaves the page in English, whose screen has the plain name. */
 async function expectLocationMessages(page: Page, screen: string, messages: Messages) {
   const languages = [
@@ -110,6 +116,18 @@ test.describe('on an iPad without permission for the location', () => {
     await openPage(page, { pharmacies })
 
     await expectLocationMessages(page, 'location-refused-ipad', refusedOnIosMessages)
+  })
+})
+
+test.describe('on a Mac without permission for the location', () => {
+  const { userAgent, viewport } = devices['Desktop Safari']
+  test.use({ permissions: [], userAgent, viewport })
+
+  test("names the Mac's settings on a Mac", async ({ page }) => {
+    await openPage(page, { pharmacies })
+
+    await expectLocationMessages(page, 'location-refused-mac', refusedOnMacMessages)
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   })
 })
 
