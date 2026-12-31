@@ -4,7 +4,7 @@ Phainder finds the nearest pharmacy in Finland. This repo holds two apps
 and the job that makes their data:
 
 - **`web/`** — a web app in React, TypeScript and Tailwind CSS
-- **`ios/`** — a native iOS app in SwiftUI
+- **`ios/`** — a native iPhone app in SwiftUI
 - **`data/`** — a TypeScript job that makes the list of pharmacies
 
 There is no backend. The job runs once a day and produces one static JSON file
@@ -20,6 +20,7 @@ have links for directions and calls, in Finnish, Swedish and English.
 
 - The web app is published at <https://syyspe.github.io/phainder/>.
 - The iOS app isn't in the App Store. To try it, [run it on a simulator](#run-the-ios-app).
+  It is for iPhone only, and hasn't been tested on an iPad.
 
 The iOS app on a simulator, with made-up pharmacies:
 
@@ -90,7 +91,7 @@ The iOS app is developed on Linux, where it can't be built. Three things stand i
 - The rules, such as distances and opening hours, are plain Swift, so their tests also run
   on Linux.
 
-It hasn't been tested on a real iPhone.
+It hasn't been tested on a real iPhone, or on an iPad at all.
 
 ## Run the data job
 
