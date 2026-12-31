@@ -95,7 +95,7 @@ message has replaced the list.
 
 - **Directions** open Apple Maps with the pharmacy's coordinates. Maps finds the user's
   position itself, so the app doesn't pass it on, and Maps chooses how to travel. The web
-  app uses Google Maps; here Apple Maps needs no other app.
+  app also uses Apple Maps on an iPhone or iPad, and Google Maps on other devices.
 - **Call** is there only if the file has a phone number. The job writes one at most, but
   if the file has several, separated by `;`, the first is called. Only its digits and `+`
   go into the link. iOS asks the user to confirm the call. The job leaves out foreign and

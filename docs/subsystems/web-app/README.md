@@ -55,7 +55,8 @@ them among the 10 nearest overall, which are the ones shown without the filter.
 
 ### Directions and calls
 
-Directions open Google Maps with the pharmacy's coordinates only. The call link
+Directions open Apple Maps on an iPhone or iPad, and Google Maps on other devices,
+with the pharmacy's coordinates only. The call link
 keeps only `+` and digits. The job writes one number at most, but if the file has
 several separated by `;`, the link uses the first. A pharmacy without a number has
 no call link. The job leaves out foreign and premium-rate numbers, so the app
@@ -98,7 +99,7 @@ never shows.
 ## Gotchas
 
 - **Distances are in a straight line**, so they are shorter than the route that
-  Google Maps shows. The footer says so.
+  the map app shows. The footer says so.
 - **In development each load runs twice**, because of React's `StrictMode`, so a
   failure is logged twice.
 - **A browser that has been told no** may not ask for the position again. The

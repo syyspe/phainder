@@ -1,3 +1,4 @@
+import { isIphoneOrIpad } from './device.ts'
 import type { Pharmacy } from './pharmacyFile.ts'
 import { texts, type Language } from './texts.ts'
 
@@ -11,10 +12,7 @@ export function PharmacyLinks({ pharmacy, language }: Props) {
 
   return (
     <p className="flex gap-6">
-      <a
-        className={linkStyle}
-        href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`}
-      >
+      <a className={linkStyle} href={`${directionsAddress()}${lat},${lon}`}>
         {text.directions}
       </a>
       {phone && (
@@ -24,6 +22,12 @@ export function PharmacyLinks({ pharmacy, language }: Props) {
       )}
     </p>
   )
+}
+
+/** The address up to the coordinates. */
+function directionsAddress(): string {
+  if (isIphoneOrIpad(navigator)) return 'https://maps.apple.com/?daddr='
+  return 'https://www.google.com/maps/dir/?api=1&destination='
 }
 
 /** OpenStreetMap separates several numbers with ";". Only the first is called. */
