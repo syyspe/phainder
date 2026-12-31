@@ -6,6 +6,9 @@
 "closedToday" = "Closed all day today";
 "unknownHours" = "Hours unknown";
 "hoursToday %@" = "Today %@";
+"onlyOpen" = "Open now only";
+"leftOut %lld" = "Left out of the 10 nearest because their hours are unknown: %lld";
+"noneOpen" = "No pharmacy with known hours is open now.";
 "holidays" = "Hours on public holidays may differ.";
 "straightLine" = "Distances are in a straight line.";
 "fetched %@" = "Data fetched %@";

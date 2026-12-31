@@ -6,6 +6,9 @@
 "closedToday" = "Tänään suljettu koko päivän";
 "unknownHours" = "Aukioloajat eivät tiedossa";
 "hoursToday %@" = "Tänään %@";
+"onlyOpen" = "Vain nyt avoinna olevat";
+"leftOut %lld" = "10 lähimmästä jätetty pois, koska aukioloajat eivät ole tiedossa: %lld";
+"noneOpen" = "Yksikään apteekki, jonka aukioloajat tiedetään, ei ole nyt avoinna.";
 "holidays" = "Aukioloajat voivat poiketa pyhäpäivinä.";
 "straightLine" = "Etäisyydet on mitattu linnuntietä.";
 "fetched %@" = "Tiedot haettu %@";

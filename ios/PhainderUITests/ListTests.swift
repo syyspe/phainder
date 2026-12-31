@@ -56,6 +56,10 @@ final class ListTests: XCTestCase {
         let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         let app = Scenario(language: "fi", arguments: largest).launch()
         let distance = app.staticTexts["350\u{00A0}m"]
+        keepScreenshot("list-large-text-top", of: app, showing: app.switches["onlyOpen"].firstMatch)
+        for _ in 1...5 where !distance.isHittable {
+            app.swipeUp(velocity: .slow)
+        }
         keepScreenshot("list-large-text", of: app, showing: distance)
 
         XCTAssertTrue(distance.isHittable)
