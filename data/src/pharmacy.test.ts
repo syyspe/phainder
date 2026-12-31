@@ -77,6 +77,35 @@ test.each([
   expect(toPharmacy({ ...bare, tags: { website } })).toEqual(bareResult)
 })
 
+test.each([
+  '+46 8 123456',
+  '+358 600 12345',
+  '+358600 12345',
+  '+358 700 12345',
+  '+358 0207 928 481',
+  '+358 (0)9 123456',
+  '09 123456',
+  '+358 9 123456, +358 600 12345',
+])('leaves out a phone number that is not safe to call: %s', (phone) => {
+  expect(toPharmacy({ ...bare, tags: { phone } })).toEqual(bareResult)
+})
+
+test.each(['+358 20 1234567', '+358 300 12345', '+358-9-123456'])(
+  'keeps other Finnish phone numbers: %s',
+  (phone) => {
+    expect(toPharmacy({ ...bare, tags: { phone } })).toEqual({ ...bareResult, phone })
+  },
+)
+
+test('uses the first phone number that is safe to call', () => {
+  const several = { phone: '+358 600 12345; +358 9 123456;+358 9 654321' }
+  const twoTags = { phone: '+358 600 12345', 'contact:phone': '+358 9 123456' }
+  const result = { ...bareResult, phone: '+358 9 123456' }
+
+  expect(toPharmacy({ ...bare, tags: several })).toEqual(result)
+  expect(toPharmacy({ ...bare, tags: twoTags })).toEqual(result)
+})
+
 test('gives null hours when they are missing', () => {
   expect(toPharmacy({ ...bare, tags: { name: 'Esimerkkiapteekki' } })).toEqual({
     ...bareResult,

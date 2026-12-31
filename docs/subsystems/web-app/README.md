@@ -56,8 +56,10 @@ them among the 10 nearest overall, which are the ones shown without the filter.
 ### Directions and calls
 
 Directions open Google Maps with the pharmacy's coordinates only. The call link
-uses the first number if the file has several separated by `;`, and keeps only
-`+` and digits. A pharmacy without a number has no call link.
+keeps only `+` and digits. The job writes one number at most, but if the file has
+several separated by `;`, the link uses the first. A pharmacy without a number has
+no call link. The job leaves out foreign and premium-rate numbers, so the app
+[doesn't check them itself](../pharmacy-data/README.md#how-the-job-works).
 
 ### Languages
 

@@ -11,6 +11,10 @@ There is no backend. The job runs once a day and produces one static JSON file
 of pharmacies from [OpenStreetMap](https://www.openstreetmap.org) data, with
 opening hours already simplified, and both apps read it.
 
+Anyone can edit OpenStreetMap, so the job checks the phone numbers before the apps make
+call links from them. Foreign, premium-rate (`0600` and `0700`) and malformed numbers are
+left out.
+
 **Status:** the data job and the first version of the web app are built. The web
 app is published at <https://syyspe.github.io/phainder/>. The iOS app lists
 the nearest pharmacies, says which are open now, and has links for directions and calls.
