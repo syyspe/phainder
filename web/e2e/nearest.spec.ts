@@ -1,3 +1,4 @@
+import { devices } from '@playwright/test'
 import { attachScreen, expect, openPage, pharmacyAt, test } from './fixture.ts'
 
 test('lists the ten nearest pharmacies', async ({ page }) => {
@@ -58,6 +59,21 @@ test('links to directions and the phone', async ({ page }) => {
   const call = entries.nth(0).getByRole('link', { name: 'Call' })
   await expect(call).toHaveAttribute('href', 'tel:+3589123456')
   await expect(entries.nth(1).getByRole('link')).toHaveText(['Directions'])
+})
+
+test.describe('on an iPhone', () => {
+  const { userAgent, viewport } = devices['iPhone 15']
+  test.use({ userAgent, viewport })
+
+  test('links to directions in Apple Maps', async ({ page }) => {
+    await openPage(page, { pharmacies: [pharmacyAt(1)] })
+    await attachScreen(page, 'directions-iphone')
+
+    await expect(page.getByRole('link', { name: 'Directions' })).toHaveAttribute(
+      'href',
+      'https://maps.apple.com/?daddr=60.173,24.94',
+    )
+  })
 })
 
 test('credits OpenStreetMap', async ({ page }) => {
