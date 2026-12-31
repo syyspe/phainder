@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { isIphoneOrIpad } from './device.ts'
+import { isIphoneOrIpad, isMac } from './device.ts'
 import type { Position } from './distance.ts'
 import { Footer } from './Footer.tsx'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
@@ -72,7 +72,9 @@ function Content({ location, file, language }: ContentProps) {
 function locationMessage(error: Error, language: Language): string {
   const text = texts[language]
   if (!wasRefused(error)) return text.locationNotFound
-  return isIphoneOrIpad(navigator) ? text.locationRefusedIos : text.locationRefused
+  if (isIphoneOrIpad(navigator)) return text.locationRefusedIos
+  if (isMac(navigator)) return text.locationRefusedMac
+  return text.locationRefused
 }
 
 export default App
