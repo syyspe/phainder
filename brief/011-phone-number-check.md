@@ -20,10 +20,12 @@ call probably fails.
 
 ## What done looks like
 
-1. A pharmacy whose number isn't Finnish has no `phone` in the file.
-2. The same goes for the premium-rate numbers, `0600` and `0700`, and for a number with
-   a `0` after `+358`.
-3. The pharmacy itself stays in the file, and the apps show it without a call link.
+1. The file never has a number that isn't Finnish, a premium-rate number (`0600` or
+   `0700`), a number with a `0` after `+358`, or one without the country code.
+2. If a pharmacy has several numbers, the file has the first one that passes, even when
+   an earlier one doesn't.
+3. If none passes, the pharmacy stays in the file without `phone`, and the apps show it
+   without a call link.
 4. Other Finnish numbers are kept, including `020` and `0300`, which many pharmacies
    use.
 
@@ -33,14 +35,17 @@ call probably fails.
   Both apps get it from the file, without a change or an update.
 - A number is kept only if it starts with `+358`, and the next digits aren't `0`, `600`
   or `700`. Spaces and other separators don't matter.
-- If there are several numbers, separated by `;`, the first one decides, because it is
-  the one that the apps call.
+- OpenStreetMap separates several numbers with `;`. The job checks them in order and
+  writes only the first one that passes. The apps already call the first number in the
+  file. No pharmacy has several today.
 
 Rejected:
 
 - Checking in the apps: the same rule twice, and the iOS app would need an update.
 - Repairing a malformed number: that would be a guess. It should be corrected in
   OpenStreetMap.
+- Converting a number without the country code, such as `09 123456`, to `+358`: it is
+  left out instead. There are none today.
 
 ## Out of scope
 
@@ -48,11 +53,6 @@ Rejected:
   already warn about known bad sites, and neither app shows the website.
 - Prices of other Finnish numbers.
 - Whether a number really belongs to the pharmacy.
-
-## Open questions
-
-- A Finnish number without the country code, such as `09 123456`, would be left out.
-  There are none today. Should the job convert them to `+358` instead?
 
 ---
 
