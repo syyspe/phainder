@@ -5,3 +5,7 @@ export function isIphoneOrIpad({ userAgent, maxTouchPoints }: Device): boolean {
   if (/iPhone|iPad/.test(userAgent)) return true
   return userAgent.includes('Macintosh') && maxTouchPoints > 1
 }
+
+export function isMac({ userAgent, maxTouchPoints }: Device): boolean {
+  return userAgent.includes('Macintosh') && maxTouchPoints <= 1
+}

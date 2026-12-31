@@ -19,6 +19,7 @@ type Texts = {
   locationNotFound: string
   locationRefused: string
   locationRefusedIos: string
+  locationRefusedMac: string
   fileFailed: string
   retry: string
   holidays: string
@@ -48,6 +49,8 @@ const en: Texts = {
     "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in both your browser's and your device's settings.",
   locationRefusedIos:
     "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services. Check that Location Services is on, and that Safari Websites, or the browser you use, isn't set to Never.",
+  locationRefusedMac:
+    "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in System Settings → Privacy & Security → Location Services. Check that Location Services is on, and that the browser you use is on in the list. Allow it in your browser's settings too.",
   fileFailed:
     "The list of pharmacies couldn't be loaded. Check your internet connection and try again.",
   retry: 'Try again',
@@ -78,6 +81,8 @@ const fi: Texts = {
     'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti sekä selaimen että laitteen asetuksista.',
   locationRefusedIos:
     'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että kohdan Safarin sivustot tai käyttämäsi selaimen asetuksena ei ole Ei koskaan.',
+  locationRefusedMac:
+    'Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Sijaintipalvelut. Tarkista, että Sijaintipalvelut on käytössä ja että käyttämäsi selain on luettelossa päällä. Salli sijainti myös selaimen asetuksista.',
   fileFailed: 'Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.',
   retry: 'Yritä uudelleen',
   holidays: 'Aukioloajat voivat poiketa pyhäpäivinä.',
@@ -107,6 +112,8 @@ const sv: Texts = {
     'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i både webbläsarens och enhetens inställningar.',
   locationRefusedIos:
     'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Inställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att Safari-webbplatser, eller webbläsaren du använder, inte är inställd på Aldrig.',
+  locationRefusedMac:
+    'Phainder får inte använda din plats, som behövs för att hitta de närmaste apoteken. Tillåt platsen i Systeminställningar → Integritet och säkerhet → Platstjänster. Kontrollera att Platstjänster är på och att webbläsaren du använder är på i listan. Tillåt platsen även i webbläsarens inställningar.',
   fileFailed:
     'Listan över apotek kunde inte laddas. Kontrollera internetanslutningen och försök igen.',
   retry: 'Försök igen',

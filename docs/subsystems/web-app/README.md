@@ -17,7 +17,7 @@ The app doesn't send the user's position anywhere.
 | @file web/src/App.tsx | Loads the position and the file, and chooses between a message and the list |
 | @file web/src/useLoaded.ts | Loading, failed with its error, or ready, with a retry. The only place that catches errors |
 | @file web/src/location.ts | The browser's position as a promise, with a 15-second timeout; whether a failure was a refusal |
-| @file web/src/device.ts | Whether the device is an iPhone or iPad |
+| @file web/src/device.ts | Whether the device is an iPhone or iPad, or a Mac |
 | @file web/src/pharmacyFile.ts | The file's types; fetches the file and checks that it has a list |
 | @file web/src/nearest.ts | Sorts by distance, picks the entries, counts unknown hours |
 | @file web/src/distance.ts | Straight-line distance and its rounded text |
@@ -74,6 +74,7 @@ Changing it also changes the page's title and `<html lang>`. A new text goes in 
 | What fails | What the page shows |
 |---|---|
 | The position is refused on an iPhone or iPad | That it isn't allowed, the place in the phone's settings, and "Try again" |
+| The position is refused on a Mac | That it isn't allowed, the place in the Mac's settings, to allow it in the browser's settings too, and "Try again" |
 | The position is refused on another device | That it isn't allowed, to allow it in the browser's and the device's settings, and "Try again" |
 | The position is unavailable or times out, or the browser has no geolocation | That it couldn't be found, to check that location is on in the device's settings, and "Try again" |
 | The file can't be reached, has an error status, isn't JSON or has no list | The file message and "Try again" |
@@ -108,5 +109,10 @@ never shows.
 - **iOS has its own setting for the location**, under Location Services, with
   an entry for Safari Websites and one for each other browser. The message for an
   iPhone or iPad covers them all, because the app doesn't detect the browser.
+- **macOS has its own setting too**, with an entry for each browser. The message for
+  a Mac names it as macOS 13 and later do. It hasn't been tried on a real Mac. If a
+  browser reports a timeout there instead of a refusal, which Firefox may do, the
+  user gets the message for a position that couldn't be found.
 - **Safari on an iPad can present itself as a Mac.** `isIphoneOrIpad` takes a
-  "Mac" with more than one touch point for an iPad.
+  "Mac" with more than one touch point for an iPad, and `isMac` takes the rest for
+  Macs.
