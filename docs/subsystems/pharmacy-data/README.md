@@ -58,12 +58,12 @@ at:
 | `lat`, `lon` | yes | Coordinates in degrees. For a building or an area, its center |
 | `name` | no | OpenStreetMap's main name |
 | `address` | no | `street` (with the house number), `postcode` and `city`; each can be missing |
-| `phone` | no | As written in OpenStreetMap, so the spacing varies |
+| `phone` | no | One Finnish number that starts with `+358` and isn't premium-rate. As written in OpenStreetMap, so the spacing varies |
 | `website` | no | One `http` or `https` address |
 | `hours` | yes | The weekly opening hours, or `null` if they are unknown |
 
 A field that OpenStreetMap has no value for is left out, not set to `null` or
-an empty text.
+an empty text. So is a phone number or website that fails the job's check.
 
 ### Opening hours
 
@@ -102,9 +102,13 @@ understands. Everything else is `null`, never a guess.
    [The servers](#the-servers).
 2. `runJob` in @file data/src/job.ts runs these steps, and
    returns the counts, the server's name and the error of each failed try.
-3. `toPharmacy` in @file data/src/pharmacy.ts converts each one. Phone and website
-   fall back to the `contact:` tags. A website that isn't a single `http` or
-   `https` address is left out.
+3. `toPharmacy` in @file data/src/pharmacy.ts converts each one. The website
+   falls back to its `contact:` tag, and is left out if it isn't a single `http` or
+   `https` address. The phone is the first number that is safe to call, from `phone`
+   and then `contact:phone`, where `;` separates several. Anyone can edit
+   OpenStreetMap, and the apps make a call link from the number, so these are never
+   used: numbers without `+358`, premium-rate numbers (`0600` and `0700`), and
+   numbers with a `0` after `+358`.
 4. The file is written last, so a run that fails a check keeps the old one.
 
 Only `main.ts` handles a failed run: it logs the error once. The exit code says what

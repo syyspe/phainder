@@ -91,9 +91,9 @@ message has replaced the list.
 - **Directions** open Apple Maps with the pharmacy's coordinates. Maps finds the user's
   position itself, so the app doesn't pass it on, and Maps chooses how to travel. The web
   app uses Google Maps; here Apple Maps needs no other app.
-- **Call** is there only if the file has a phone number. If it has several, separated by
-  `;`, the first is called. Only its digits and `+` go into the link. iOS asks the user
-  to confirm the call.
+- **Call** is there only if the file has a phone number. The job writes one at most, but
+  if the file has several, separated by `;`, the first is called. Only its digits and `+`
+  go into the link. iOS asks the user to confirm the call.
 
 VoiceOver reads the pharmacy's name after the link's text. The links are side by side,
 and one under the other at the accessibility text sizes. The simulator can't make calls,
