@@ -5,7 +5,7 @@ struct NearestTests {
     private let user = Position(lat: 60, lon: 25)
 
     private func pharmacy(lat: Double) -> Pharmacy {
-        Pharmacy(id: "node/\(lat)", lat: lat, lon: 25, name: nil, address: nil)
+        Pharmacy(id: "node/\(lat)", lat: lat, lon: 25, name: nil, address: nil, hours: nil)
     }
 
     @Test("sorts by distance")
