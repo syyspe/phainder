@@ -16,6 +16,7 @@ struct PharmacyFileTests {
               "pharmacies": [{
                 "id": "node/1", "lat": 60.17, "lon": 24.94, "name": "Esimerkkiapteekki",
                 "address": { "street": "Esimerkkikatu 1", "postcode": "00100", "city": "Helsinki" },
+                "phone": "+358 9 123 4567",
                 "hours": {
                   "mon": [{ "opens": "09:00", "closes": "12:00" }, { "opens": "13:00", "closes": "24:00" }],
                   "tue": [], "wed": [], "thu": [], "fri": [], "sat": [], "sun": []
@@ -29,7 +30,8 @@ struct PharmacyFileTests {
         let monday = [TimeRange(opens: "09:00", closes: "12:00"), TimeRange(opens: "13:00", closes: "24:00")]
         let hours = Week(mon: monday, tue: [], wed: [], thu: [], fri: [], sat: [], sun: [])
         let pharmacy = Pharmacy(
-            id: "node/1", lat: 60.17, lon: 24.94, name: "Esimerkkiapteekki", address: address, hours: hours
+            id: "node/1", lat: 60.17, lon: 24.94, name: "Esimerkkiapteekki", address: address,
+            phone: "+358 9 123 4567", hours: hours
         )
         #expect(file.pharmacies == [pharmacy])
         #expect(abs(file.fetchedAt.timeIntervalSince1970 - 1_798_601_021.25) < 0.001)
@@ -41,7 +43,8 @@ struct PharmacyFileTests {
             {"fetchedAt":"2026-12-30T03:23:41.000Z","pharmacies":[{"id":"way/2","lat":60,"lon":25,"hours":null}]}
             """)
 
-        #expect(file.pharmacies == [Pharmacy(id: "way/2", lat: 60, lon: 25, name: nil, address: nil, hours: nil)])
+        let pharmacy = Pharmacy(id: "way/2", lat: 60, lon: 25, name: nil, address: nil, phone: nil, hours: nil)
+        #expect(file.pharmacies == [pharmacy])
     }
 
     @Test("rejects a file it can't read", arguments: [

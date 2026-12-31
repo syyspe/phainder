@@ -10,7 +10,7 @@ struct NearestTests {
     )
 
     private func pharmacy(lat: Double, hours: Week? = nil) -> Pharmacy {
-        Pharmacy(id: "node/\(lat)", lat: lat, lon: 25, name: nil, address: nil, hours: hours)
+        Pharmacy(id: "node/\(lat)", lat: lat, lon: 25, name: nil, address: nil, phone: nil, hours: hours)
     }
 
     /// One pharmacy for each of the hours, each farther than the one before.

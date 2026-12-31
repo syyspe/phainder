@@ -11,6 +11,8 @@ struct Pharmacy: Equatable, Decodable {
     let lon: Double
     let name: String?
     let address: Address?
+    /// As written in OpenStreetMap, so it can have spaces or several numbers.
+    let phone: String?
     /// Missing when they aren't known, which isn't the same as closed.
     let hours: Week?
 }
