@@ -11,8 +11,8 @@ at:
 `https://syyspe.github.io/phainder/pharmacies.json`
 
 > **Public holidays are not in the file.** It holds regular weekly hours only,
-> so on a public holiday a pharmacy can look open when it's closed. The apps
-> should tell users so, as the web app does.
+> so on a public holiday a pharmacy can look open when it's closed. Both
+> apps tell users so.
 
 ## Format
 
