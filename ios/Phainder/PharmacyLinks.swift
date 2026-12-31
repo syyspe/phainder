@@ -21,6 +21,8 @@ struct PharmacyLinks: View {
             Text(text)
                 .font(.overpass(.semiBold, size: 16))
                 .underline()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(.tint)
                 .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)

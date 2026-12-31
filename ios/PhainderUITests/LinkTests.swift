@@ -18,12 +18,13 @@ final class LinkTests: XCTestCase {
         checkLinks(language: "en", directions: "Directions", call: "Call", noName: "Pharmacy")
     }
 
+    /// In Swedish, which has the longest word.
     @MainActor
     func testLinksWithLargeText() {
         let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        let app = Scenario(language: "fi", phones: phones, arguments: largest).launch()
-        let directions = link("Reittiohjeet, Esimerkkiapteekki", in: app)
-        let call = link("Soita, Esimerkkiapteekki", in: app)
+        let app = Scenario(language: "sv", phones: phones, arguments: largest).launch()
+        let directions = link("Vägbeskrivning, Esimerkkiapteekki", in: app)
+        let call = link("Ring, Esimerkkiapteekki", in: app)
         XCTAssertTrue(call.waitForExistence(timeout: 10))
         for _ in 1...8 where !call.isHittable {
             app.swipeUp(velocity: .slow)

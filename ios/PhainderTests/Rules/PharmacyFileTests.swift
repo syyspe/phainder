@@ -52,7 +52,8 @@ struct PharmacyFileTests {
         "null",
         #"{"fetchedAt":"2026-12-30T03:23:41.000Z"}"#,
         #"{"fetchedAt":"2026-12-30T03:23:41.000Z","pharmacies":"none"}"#,
-        #"{"fetchedAt":"yesterday","pharmacies":[]}"#
+        #"{"fetchedAt":"yesterday","pharmacies":[]}"#,
+        #"{"fetchedAt":"2026-12-30T03:23:41.000Z","pharmacies":[{"id":"way/2","lat":60,"lon":25,"phone":358}]}"#
     ])
     func rejectsUnreadable(json: String) {
         #expect(throws: (any Error).self) { try parse(json) }

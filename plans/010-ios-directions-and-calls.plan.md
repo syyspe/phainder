@@ -61,7 +61,8 @@ In Ship: the docs under Docs below, and `brief/split-ios-app.md` is deleted.
   The minimum width matters: "Ring" is narrower than 44 pt. No icons and no filled buttons: the
   sign stays the only bold element.
 - Side by side with 24 pt between them; at accessibility text sizes one under the other. The same
-  `AnyLayout` pattern as in `PharmacyRow`.
+  `AnyLayout` pattern as in `PharmacyRow`. A text that is still too wide shrinks, as the sign's
+  distance does, instead of breaking inside the word (added in Ship: "Vägbeskrivning").
 - VoiceOver reads "Directions, Esimerkkiapteekki":
   `.accessibilityLabel(Text("\(Text("directions")), \(name)"))`. The label begins with the visible
   text, so Voice Control still finds the link by it.
@@ -118,14 +119,14 @@ errors only.
 
 - New, unit, in Docker, `LinksTests`: the directions address of a pharmacy; a number with spaces and
   a hyphen; the first of two numbers separated by `;`; a number without `+`
-- Updated, unit, in Docker: `PharmacyFileTests`: a phone number read, and a missing one is `nil`;
+- Updated, unit, in Docker: `PharmacyFileTests`: a phone number read, and a missing one is `nil`, one that isn't text is rejected;
   `NearestTests`: only the new argument
 - New, UI, `LinkTests`:
   - `testLinksInFinnish`, `InSwedish`, `InEnglish` (`links-fi`, `-sv`, `-en`): pharmacy 1 has two
     numbers, 2 has none and no name. Both links of 1 are there, by their full VoiceOver labels, and
     are at least 44 × 44 pt; 2 has directions and no call link
-  - `testLinksWithLargeText` (`links-large-text`): in Finnish at the largest size, both links can
-    be tapped and stay inside the screen
+  - `testLinksWithLargeText` (`links-large-text`): in Swedish, which has the longest word, at the largest
+    size, both links can be tapped and stay inside the screen
   - `testDirectionsOpenAppleMaps` (`directions-in-maps`): a tap brings `com.apple.Maps` to the front
 - Updated, UI: `ListTests` (the extra swipe)
 - Failure cases: no new boundary. A `phone` that isn't text → `PharmacyFileError.unreadable`, with
