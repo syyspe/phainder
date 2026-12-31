@@ -16,6 +16,11 @@ The app has the same features as the web app, so it has no map and doesn't work 
 It isn't released, and it is tested only on a simulator, because there is no Apple
 Developer membership.
 
+It is for iPhone only: `TARGETED_DEVICE_FAMILY` in @file ios/project.yml is `"1"`. An iPad
+can run iPhone apps in a phone-shaped layout, but this one hasn't been tested on an iPad,
+not even on a simulator. The layout has no maximum width, so it isn't ready for an iPad's
+full screen. "Call" shows whenever there is a number, also on a device that can't make calls.
+
 The app can't be built on the Linux machine it is developed on, so a GitHub Actions
 workflow builds and tests it. This page covers both.
 
