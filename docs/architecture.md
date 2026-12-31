@@ -15,8 +15,9 @@ for the web and one for iOS, showing the same pharmacy data.
   with Tailwind CSS. It lists the pharmacies nearest to the user. Details:
   [web app](subsystems/web-app/README.md).
 - `ios/` — the native SwiftUI app. It lists the pharmacies nearest to the user
-  and says which are open. A GitHub Actions workflow builds and tests it on a macOS
-  runner and keeps its screenshots. Details: [iOS app](subsystems/ios-app/README.md).
+  and says which are open, with links for directions and calls. A GitHub Actions
+  workflow builds and tests it on a macOS runner and keeps its screenshots. Details:
+  [iOS app](subsystems/ios-app/README.md).
 - `data/` — the data job, in TypeScript, which Node runs directly. It makes the
   pharmacy JSON file from OpenStreetMap data. Details:
   [pharmacy data](subsystems/pharmacy-data/README.md).

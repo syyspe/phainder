@@ -8,9 +8,13 @@ Up: [architecture](../../architecture.md) · Index: [content plan](../../content
 
 A native SwiftUI app for iPhone, on iOS 26 and later. It lists the 10 pharmacies nearest
 to the user, with the name, address, distance and opening status of each, by the same
-rules as the [web app](../web-app/README.md). It can also list only the open ones. It
-doesn't have links for directions or calls yet. The data comes from the published
+rules as the [web app](../web-app/README.md). It can also list only the open ones. Each
+entry has a directions link, and a call link if its number is known. The data comes from the published
 [pharmacy file](../pharmacy-data/README.md).
+
+The app has the same features as the web app, so it has no map and doesn't work offline.
+It isn't released, and it is tested only on a simulator, because there is no Apple
+Developer membership.
 
 The app can't be built on the Linux machine it is developed on, so a GitHub Actions
 workflow builds and tests it. This page covers both.
@@ -32,9 +36,11 @@ workflow builds and tests it. This page covers both.
 | @file ios/Phainder/Rules/Nearest.swift | Sorts by distance, picks the 10 nearest or the 10 nearest open ones, and counts unknown hours |
 | @file ios/Phainder/Rules/OpeningHours.swift | The week's hours, the time in Finland, and whether a pharmacy is open |
 | @file ios/Phainder/Rules/Distance.swift | Measures a distance and writes it as text |
+| @file ios/Phainder/Rules/Links.swift | Makes the addresses of the directions and call links |
 | @file ios/Phainder/PharmacyList.swift | The holiday notice, the filter and the list: a sign for the first entry, rows for the rest |
 | @file ios/Phainder/PharmacyEntry.swift | The sign and the row |
 | @file ios/Phainder/OpeningStatus.swift | The status line of an entry |
+| @file ios/Phainder/PharmacyLinks.swift | The directions and call links of an entry |
 | @file ios/Phainder/NoticeView.swift | The messages with their buttons, and the warnings above the list |
 | @file ios/Phainder/FooterView.swift | The date of the data and the OpenStreetMap link |
 | @file ios/Phainder/Theme.swift | The colours, and the Overpass font from `Fonts/` |
@@ -80,6 +86,19 @@ overall have unknown hours, unless there are none. If no pharmacy is known to be
 text says so. The filter isn't remembered: it is off when the app starts, and after a
 message has replaced the list.
 
+### Directions and calls
+
+- **Directions** open Apple Maps with the pharmacy's coordinates. Maps finds the user's
+  position itself, so the app doesn't pass it on, and Maps chooses how to travel. The web
+  app uses Google Maps; here Apple Maps needs no other app.
+- **Call** is there only if the file has a phone number. If it has several, separated by
+  `;`, the first is called. Only its digits and `+` go into the link. iOS asks the user
+  to confirm the call.
+
+VoiceOver reads the pharmacy's name after the link's text. The links are side by side,
+and one under the other at the accessibility text sizes. The simulator can't make calls,
+so only the unit tests check the call address.
+
 ### When something fails
 
 The screen checks in this order, and shows the first that applies in place of the list:
@@ -99,7 +118,8 @@ and `approximate` when the user shares only an approximate location.
 ### Texts
 
 The app follows the language of iOS: Finnish, Swedish or English, and English for any
-other. The texts are in `Localizable.strings` in each `.lproj` folder, and the reason for
+other. There is no switch in the app, because iOS has a language setting for each app.
+The texts are in `Localizable.strings` in each `.lproj` folder, and the reason for
 asking for the location is in `InfoPlist.strings`. A unit test checks that the three
 languages have the same keys.
 
@@ -130,7 +150,8 @@ only on a simulator.
 ### The workflow
 
 It runs on each push to a pull request that changes `ios/` or the workflow. A new push
-cancels the pull request's earlier run.
+cancels the pull request's earlier run. macOS runners are slow to get and sometimes never
+start, so runs are kept few: `CLAUDE.md` says when to push.
 
 1. `lint` runs SwiftLint on Linux with its default rules. A warning fails it too.
 2. `test` starts only if `lint` passed. It generates the project, builds the app and
