@@ -16,6 +16,17 @@ app is published at <https://syyspe.github.io/phainder/>. The iOS app lists
 the nearest pharmacies, says which are open now, and has links for directions and calls.
 It isn't in the App Store; GitHub Actions builds and tests it.
 
+The iOS app on a simulator, with made-up pharmacies:
+
+<p>
+  <img src="ios-screens/links-en.png" width="240" alt="The nearest pharmacy on a large blue sign, with links for directions and calls, and the next ones in rows below it">
+  <img src="ios-screens/status-en.png" width="240" alt="Pharmacies that are open, on a lunch break, closed all day, and with unknown hours">
+  <img src="ios-screens/filter-on.png" width="240" alt="The list with only the pharmacies that are open now">
+</p>
+
+[All the screenshots](ios-screens/README.md) show the other languages, large text and what the
+app says when something fails.
+
 ## Run the web app
 
 You need [Node.js](https://nodejs.org) 26.15.1 or later (`.nvmrc` has the
