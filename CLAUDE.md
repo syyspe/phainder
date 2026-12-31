@@ -109,6 +109,8 @@ screenshots have been looked at.
   in `public/`
 - `ios/` — the native SwiftUI app. XcodeGen makes the Xcode project from
   `project.yml`; the project itself isn't committed
+- `ios-screens/` — screenshots of one iOS run, for people to look at. They aren't
+  updated with the app
 - `data/` — the data job: fetches the pharmacies from OpenStreetMap and writes
   the JSON file both apps read
 - The two apps share no code, and there is no backend. Both read one static

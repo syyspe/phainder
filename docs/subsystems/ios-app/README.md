@@ -168,6 +168,7 @@ start, so runs are kept few: `CLAUDE.md` says when to push.
    step fails if there are no screenshots.
 
 `CLAUDE.md` has the commands that follow a run and download the screenshots.
+[ios-screens](../../../ios-screens/README.md) has those of one run, which aren't updated.
 
 ## Gotchas
 
