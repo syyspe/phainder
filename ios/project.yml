@@ -24,6 +24,7 @@ targets:
     sources: [Phainder]
     settings:
       base:
+        INFOPLIST_FILE: Phainder-Info.plist # merged with the generated one
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
   PhainderTests:
     type: bundle.unit-test
@@ -45,3 +46,7 @@ schemes:
         Phainder: all
     test:
       targets: [PhainderTests, PhainderUITests]
+      # The unit tests run inside the app, which would ask for the location and fetch the file.
+      environmentVariables:
+        UITEST_LOCATIONS: notFound
+        UITEST_FILES: failed

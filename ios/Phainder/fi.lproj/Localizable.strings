@@ -1,0 +1,12 @@
+"heading" = "Lähimmät apteekit";
+"loading" = "Haetaan lähimpiä apteekkeja…";
+"noName" = "Apteekki";
+"straightLine" = "Etäisyydet on mitattu linnuntietä.";
+"fetched %@" = "Tiedot haettu %@";
+"locationNotFound" = "Sijaintiasi ei löytynyt. Tarkista, että sijainti on käytössä laitteen asetuksissa, ja yritä uudelleen.";
+"locationRefused" = "Phainder ei saa käyttää sijaintiasi, jota se tarvitsee lähimpien apteekkien löytämiseen. Salli sijainti kohdassa Asetukset → Tietosuoja ja suojaus → Sijaintipalvelut → Phainder. Tarkista myös, että Sijaintipalvelut on käytössä.";
+"fileFailed" = "Apteekkien luetteloa ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.";
+"retry" = "Yritä uudelleen";
+"openSettings" = "Avaa Asetukset";
+"approximate" = "Phainder tietää vain likimääräisen sijaintisi, joten järjestys ja etäisyydet voivat olla väärin. Voit sallia tarkan sijainnin Asetuksista.";
+"oldData" = "Tiedot ovat yli viikon vanhoja, joten ne voivat olla vanhentuneita.";

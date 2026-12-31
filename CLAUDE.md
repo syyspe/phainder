@@ -31,18 +31,25 @@ screenshots have been looked at.
 - Follow a run: `gh pr checks --watch`. Why it failed:
   `gh run view <id> --log-failed`. The screenshots:
   `gh run download <id> -n ios-screenshots -D <new folder>`
-- Few runs: a macOS runner can take over 10 minutes to start. A push cancels the
-  run before it, and a push that changes only docs starts one too, so push
-  commits together
-- Build: no red step and no `Red:` commits for iOS, whatever the `sdlc` and
-  `simple-code` skills say. Each step still gets its tests, committed with its code.
-  Push nothing until every step is committed; then open the draft PR, which starts
-  one run. Fix everything that run finds, push the fixes together, and run again only
-  if there were any. The `verifier` and reviews don't report the missing `Red:`
-  commits
-- Ship: the branch is already published, so sync with `git merge origin/HEAD`, not
-  a rebase. Push and wait for the run before `proof.py`. Then update the draft's
-  description and mark it ready, instead of `gh pr create`
+- The rules in `ios/Phainder/Rules/` are plain Swift, and are tested here, in Docker:
+  `docker run --rm -v "$PWD/ios:/ios:ro" -w /ios swift:6.3 swift test --scratch-path /tmp/build`
+- Few runs: a macOS runner often takes over 10 minutes to start, or never does. Only
+  Ship (Stage 4) starts a run. A push cancels the run before it, and a push that
+  changes only docs starts one too, so push commits together
+- Build: push nothing and open no PR. No red step and no `Red:` commits for iOS,
+  whatever the `sdlc` and `simple-code` skills say. Each step still gets its tests,
+  committed with its code. The `verifier` and reviews don't report the missing `Red:`
+  commits, or that no run exists yet
+- Ship: do Stage 4 up to and including "Found problems" first, without a run and
+  without `proof.py`, and commit the fixes and the docs. Then push once and open a
+  draft PR, which starts the run
+- Read the whole run before fixing anything: every failure and every screenshot. Fix
+  it all, with the docs, and push once; that starts the retest. Repeat only if the
+  retest finds something
+- A run that got no runner has found nothing: `gh run rerun <id> --failed`, no push
+- When the run of the last commit has passed, run `proof.py`, then update the draft's
+  description and mark it ready, instead of `gh pr create`. If the default branch
+  moves after the first push, sync with `git merge origin/HEAD`, not a rebase
 - Proof: entries for iOS are `gh` commands on the run of `HEAD`; `e2e` entries are
   only for the web
 - The autopilot can't build an iOS stream: it doesn't push while it builds
@@ -71,9 +78,13 @@ screenshots have been looked at.
   In the web app, code also throws an `Error` with a specific message and the
   `cause`. `web/src/useLoaded.ts` is the only place that catches them; the page
   then shows a message in the user's language with a "Try again" button. It may
-  choose the message by the error, but never shows the error's own text. Not
-  decided yet for iOS: its first plan that adds a boundary decides; see the
-  `error-handling` skill.
+  choose the message by the error, but never shows the error's own text. In the
+  iOS app, code throws an enum case that names the failure and keeps the underlying
+  error: `PharmacyFileError` (`unreachable`, `badStatus`, `unreadable`) and
+  `LocationError` (`refused`, `notFound`). Code that wraps an error may catch it to
+  rethrow; otherwise `ios/Phainder/Loader.swift` is the only place that catches them.
+  The screen chooses a message by the error, in the user's language and with "Try
+  again", and never shows the error's own text.
 - Logging: the data job uses `pino`, set up in `data/src/main.ts`: JSON lines
   to stderr, level from `LOG_LEVEL` (default `info`), one line at the start
   and one at the finish, which names the server that was used. It also writes
@@ -81,8 +92,9 @@ screenshots have been looked at.
   `data/src/checkAge.ts` doesn't log: it writes one GitHub annotation to stdout.
   The web app has no log server: `useLoaded.ts` writes one `console.error` per
   failure, with a fixed message and the error, and nothing else logs. The user's
-  position is never logged. Not decided yet for iOS: decided in the same plan as its
-  `Errors:`; see the `logging` skill.
+  position is never logged. The iOS app uses Apple's `Logger` with the subsystem
+  `io.github.syyspe.Phainder`: `Loader.swift` writes one `error` per failure, with a
+  fixed message and the error, and nothing else logs.
 - UI: Finnish road signs. The first pharmacy in the list is a large blue sign
   with a thin white line inside its edge, and its distance is the biggest thing
   on the page. It is the only bold element; the rest are plain rows. Colours and

@@ -12,8 +12,9 @@ of pharmacies from [OpenStreetMap](https://www.openstreetmap.org) data, with
 opening hours already simplified, and both apps read it.
 
 **Status:** the data job and the first version of the web app are built. The web
-app is published at <https://syyspe.github.io/phainder/>. The iOS app is only a start
-screen so far; GitHub Actions builds and tests it.
+app is published at <https://syyspe.github.io/phainder/>. The iOS app lists
+the nearest pharmacies, but not their opening hours yet. It isn't in the App Store; GitHub
+Actions builds and tests it.
 
 ## Run the web app
 
@@ -240,3 +241,6 @@ contributors, and is available under the [Open Database License
 (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). That includes the
 JSON file made from it. See
 [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright).
+
+The Overpass font in the iOS app is under the [SIL Open Font License
+1.1](ios/Phainder/Fonts/OFL.txt).

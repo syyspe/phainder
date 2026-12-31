@@ -40,6 +40,7 @@ a manifest, build config or CI file adds or removes one.
 | `data/src/main.ts` | `data/package.json` (`start`) | The data job |
 | `data/src/checkAge.ts` | `data/package.json` (`check-age`) | The check of the published file's age, when no server answered |
 | `ios/Phainder/PhainderApp.swift` | `ios/project.yml` (target `Phainder`) | The iOS app |
+| `ios/Package.swift` | itself: `swift test` in `ios/` | The tests of the iOS app's rules, without a Mac |
 | `.github/workflows/ios.yml` | itself: a pull request that changes `ios/` or the workflow | Lints, builds and tests the iOS app, and keeps its screenshots |
 | `.github/workflows/pages.yml` | itself: a push to `master`, daily, or by hand | Builds the web app and publishes it with the pharmacy file. Runs the data job first, except after a push |
 
@@ -61,7 +62,7 @@ keep by hand.
 
 | Doc | Status | Covers |
 |---|---|---|
-| [ios-app](subsystems/ios-app/README.md) | Done | The Xcode project, the workflow that builds and tests the app, and how its screenshots are kept |
+| [ios-app](subsystems/ios-app/README.md) | Done | How the list, updates, failures and texts work, the Xcode project, the workflow that builds and tests the app, and how its screenshots are kept |
 | [pharmacy-data](subsystems/pharmacy-data/README.md) | Done | The format of the pharmacy file, how the job makes it, and how it and the web app are published |
 | [web-app](subsystems/web-app/README.md) | Done | How the list, opening status, filter, failures and languages work |
 

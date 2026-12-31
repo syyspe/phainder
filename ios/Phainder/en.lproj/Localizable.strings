@@ -1,0 +1,12 @@
+"heading" = "Nearest pharmacies";
+"loading" = "Finding the nearest pharmacies…";
+"noName" = "Pharmacy";
+"straightLine" = "Distances are in a straight line.";
+"fetched %@" = "Data fetched %@";
+"locationNotFound" = "Your location couldn't be found. Check that location is on in your device's settings, and try again.";
+"locationRefused" = "Phainder isn't allowed to use your location, which it needs to find the nearest pharmacies. Allow it in Settings → Privacy & Security → Location Services → Phainder. Check also that Location Services is on.";
+"fileFailed" = "The list of pharmacies couldn't be loaded. Check your internet connection and try again.";
+"retry" = "Try again";
+"openSettings" = "Open Settings";
+"approximate" = "Phainder only has your approximate location, so the order and the distances may be wrong. You can allow your precise location in Settings.";
+"oldData" = "This data is more than a week old, so it may be out of date.";

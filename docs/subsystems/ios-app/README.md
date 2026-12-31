@@ -1,14 +1,16 @@
 # iOS app
 
-<!-- sources: ios/project.yml ios/Phainder/ .github/workflows/ios.yml -->
+<!-- sources: ios/project.yml ios/Package.swift ios/Phainder-Info.plist ios/Phainder/ .github/workflows/ios.yml -->
 
 Up: [architecture](../../architecture.md) · Index: [content plan](../../content-plan.md)
 
 ## Purpose
 
-A native SwiftUI app for iPhone, on iOS 26 and later. So far it is only a start
-screen with the app's name and version. It doesn't read the
-[pharmacy file](../pharmacy-data/README.md) yet.
+A native SwiftUI app for iPhone, on iOS 26 and later. It lists the 10 pharmacies nearest
+to the user, with the name, address and distance of each, by the same rules as the
+[web app](../web-app/README.md). It doesn't show opening hours, directions or phone
+numbers yet. The data comes from the published
+[pharmacy file](../pharmacy-data/README.md).
 
 The app can't be built on the Linux machine it is developed on, so a GitHub Actions
 workflow builds and tests it. This page covers both.
@@ -18,12 +20,72 @@ workflow builds and tests it. This page covers both.
 | File | What it does |
 |---|---|
 | @file ios/project.yml | The project: its settings, targets and scheme. XcodeGen makes the Xcode project from it |
+| @file ios/Phainder-Info.plist | The fonts, the reason for asking for the location, and light colours only. Xcode adds the rest |
+| @file ios/Package.swift | Only the rules and their tests, so that they can be tested without a Mac |
 | @file ios/Phainder/PhainderApp.swift | The app's entry point, with one window |
-| @file ios/Phainder/ContentView.swift | The start screen |
-| @file ios/Phainder/VersionText.swift | The version text, read from the app's bundle |
+| @file ios/Phainder/ContentView.swift | The screen: chooses between the list, a message and the loading text, and updates on return |
+| @file ios/Phainder/Loader.swift | Loads one thing and holds its state. The only place that catches and logs failures |
+| @file ios/Phainder/Sources.swift | The two functions that the screen loads from |
+| @file ios/Phainder/LocationRequest.swift | Asks iOS for the permission and the location, once |
+| @file ios/Phainder/PharmacyDownload.swift | Fetches the pharmacy file |
+| @file ios/Phainder/Rules/PharmacyFile.swift | Reads the file, joins an address, and says if the data is old |
+| @file ios/Phainder/Rules/Nearest.swift | Sorts by distance and picks 10 |
+| @file ios/Phainder/Rules/Distance.swift | Measures a distance and writes it as text |
+| @file ios/Phainder/PharmacyList.swift | The list: a sign for the first entry, rows for the rest |
+| @file ios/Phainder/PharmacyEntry.swift | The sign and the row |
+| @file ios/Phainder/NoticeView.swift | The messages with their buttons, and the warnings above the list |
+| @file ios/Phainder/FooterView.swift | The date of the data and the OpenStreetMap link |
+| @file ios/Phainder/Theme.swift | The colours, and the Overpass font from `Fonts/` |
+| @file ios/Phainder/UITestScript.swift | Lets a UI test decide what the app loads. Only in debug builds |
 | @file .github/workflows/ios.yml | Lints, builds and tests the app, and keeps the screenshots |
 
 ## How it works
+
+### From start to list
+
+1. `ContentView` starts two loaders at the same time: one for the location and one for
+   the pharmacy file.
+2. `LocationRequest` asks for the permission if the user hasn't answered yet, and then for
+   one location. The file is fetched each time, and nothing is stored on the phone.
+3. When both are ready, `pickNearest` sorts the pharmacies and the screen shows 10. The
+   location is used only on the phone, and is never logged.
+
+When the app comes back from the background, both load again, because the user may have
+moved or changed a setting. The old list stays until the new results are in. A result from
+an attempt that isn't the latest is dropped.
+
+### When something fails
+
+The screen checks in this order, and shows the first that applies in place of the list:
+
+| What failed | Error | Message key |
+|---|---|---|
+| The location isn't allowed | `LocationError.refused` | `locationRefused`, with "Open Settings" |
+| The location can't be found | `LocationError.notFound` | `locationNotFound` |
+| The file can't be loaded | any `PharmacyFileError` | `fileFailed` |
+
+Each message has a "Try again" button, which loads again only what failed. A failed update
+on return also replaces the list, because the old list could be for another place.
+
+Two warnings go above a list that works: `oldData` when the data is more than 7 days old,
+and `approximate` when the user shares only an approximate location.
+
+### Texts
+
+The app follows the language of iOS: Finnish, Swedish or English, and English for any
+other. The texts are in `Localizable.strings` in each `.lproj` folder, and the reason for
+asking for the location is in `InfoPlist.strings`. A unit test checks that the three
+languages have the same keys.
+
+### Tests
+
+- **Rules:** `ios/Phainder/Rules/` uses nothing that only Apple has, so its tests also run
+  on Linux, in Docker. `CLAUDE.md` has the command. The other tests run only in the workflow.
+- **UI tests:** `Scenario.swift` starts the app with environment variables, and
+  `UITestScript.swift` replaces the real sources with the outcomes they name, one per
+  attempt. `LocationPromptTests` uses the real location and permission prompt.
+- **Unit tests** run inside the app, so the scheme sets the same variables. Otherwise the
+  app would ask for the location and fetch the file.
 
 ### The project
 
@@ -33,10 +95,10 @@ of the same name: `Phainder` (the app), `PhainderTests` (unit tests) and
 `PhainderUITests` (UI tests). The `Phainder` scheme builds the app and runs both
 test targets.
 
-There is no `Info.plist` file: Xcode generates it from the build settings. The version
-is `MARKETING_VERSION`, and `versionText` reads it from the bundle as
-`CFBundleShortVersionString`. Code signing is off, so the app runs only on a
-simulator.
+Xcode generates most of the app's `Info.plist` from the build settings and merges it with
+`ios/Phainder-Info.plist`, which has the rest. That file is outside `ios/Phainder/`, so
+that it isn't also copied into the app as a resource. Code signing is off, so the app runs
+only on a simulator.
 
 ### The workflow
 
@@ -49,7 +111,7 @@ cancels the pull request's earlier run.
 
 ### From a test to a screenshot
 
-1. A UI test adds the screenshot as an attachment with a name, such as `start`, and
+1. A UI test adds the screenshot as an attachment with a name, such as `list-fi`, and
    the lifetime `keepAlways`.
 2. `xcodebuild` saves the attachments in `Phainder.xcresult`.
 3. The workflow exports them with `xcresulttool`, and copies each PNG that
@@ -71,8 +133,10 @@ cancels the pull request's earlier run.
   unique among all the UI tests.
 - **A job can end without a runner.** GitHub then cancels `test` before its first step,
   and the run counts as failed although nothing was tested. Run it again.
-- **The tests expect the version as text**, so a change to `MARKETING_VERSION` also
-  changes both tests.
+- **There is no navigation bar**, so nothing covers the list when it scrolls under the
+  clock. `ContentView` puts a strip in the page's colour there; `list-footer` shows it.
+- **The font is chosen by its PostScript name**, not its file name. A name that doesn't
+  exist gives the system font without an error; `FontTests` finds that.
 
 ## Related
 
