@@ -90,6 +90,13 @@ test.each([
   expect(toPharmacy({ ...bare, tags: { phone } })).toEqual(bareResult)
 })
 
+test.each(['+358 20 1234567', '+358 300 12345', '+358-9-123456'])(
+  'keeps other Finnish phone numbers: %s',
+  (phone) => {
+    expect(toPharmacy({ ...bare, tags: { phone } })).toEqual({ ...bareResult, phone })
+  },
+)
+
 test('uses the first phone number that is safe to call', () => {
   const several = { phone: '+358 600 12345; +358 9 123456;+358 9 654321' }
   const twoTags = { phone: '+358 600 12345', 'contact:phone': '+358 9 123456' }

@@ -32,7 +32,7 @@ export function toPharmacy(element: OsmElement): Pharmacy {
     lon,
     name: tags.name,
     address: toAddress(tags),
-    phone: tags.phone ?? tags['contact:phone'],
+    phone: toPhone([tags.phone, tags['contact:phone']]),
     website: toWebsite(tags.website ?? tags['contact:website']),
     hours: hours === undefined ? null : parseOpeningHours(hours),
   }
@@ -47,6 +47,22 @@ function toAddress(tags: Tags): Address | undefined {
 
 function toStreet(name?: string, houseNumber?: string): string | undefined {
   return name && houseNumber ? `${name} ${houseNumber}` : name
+}
+
+function toPhone(texts: (string | undefined)[]): string | undefined {
+  // OpenStreetMap separates several numbers with ";".
+  const numbers = texts.join(';').split(';')
+  return numbers.map((number) => number.trim()).find(isSafeToCall)
+}
+
+/**
+ * Anyone can edit OpenStreetMap, and the apps make a call link from the number. A foreign
+ * number, or a premium-rate one (0600, 0700), could be expensive. A 0 after +358 is a typo.
+ */
+function isSafeToCall(number: string): boolean {
+  // The apps call only these characters.
+  const dialled = number.replace(/[^+\d]/g, '')
+  return /^\+358(?!0|600|700)\d+$/.test(dialled)
 }
 
 function toWebsite(text = ''): string | undefined {
