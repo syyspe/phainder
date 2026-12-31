@@ -19,6 +19,8 @@ the web app does.
 3. A pharmacy without a number has no call link.
 4. Touch targets are at least 44 points.
 5. The texts are in Finnish, Swedish and English.
+6. After this stream's PR has merged, `ios-screens/` in the repo's root has every
+   screenshot of its last iOS run, and the README links to it and shows a few of them.
 
 ## Approach
 
@@ -29,6 +31,13 @@ the web app does.
 - Building the two links is plain Swift code with unit tests.
 - This is the last stream of the split, so its Ship moves what is still true from the
   shared document into `docs/` and deletes it.
+- The screenshots are the workflow's `ios-screenshots` artifact, downloaded with the
+  command in `CLAUDE.md`, with their names kept. They go in a small PR of their own
+  (`docs-ios-screens`) right after the merge: in this stream's PR, committing them would
+  start another macOS run, and the pictures would no longer be from the run of the last
+  commit. `ios-screens/` is outside `ios/`, so that PR starts no run. An
+  `ios-screens/README.md` says what each picture shows and which commit it is from. When
+  Ship hands off, it names this PR as what is left. Decided by the user on 2026-12-31.
 
 Rejected:
 

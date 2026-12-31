@@ -67,7 +67,7 @@ final class ProblemTests: XCTestCase {
         let warning = app.staticTexts["oldData"]
         keepScreenshot("old-data", of: app, showing: warning)
 
-        XCTAssertTrue(warning.label.hasPrefix("This data is more than a week old"), warning.label)
+        XCTAssertEqual(warning.label, "This data is more than a week old, so the hours may be out of date.")
         XCTAssertTrue(app.staticTexts["Esimerkkiapteekki"].exists)
     }
 

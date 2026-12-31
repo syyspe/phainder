@@ -4,6 +4,7 @@ import SwiftUI
 struct PharmacySign: View {
     @Environment(\.locale) private var locale
     let entry: NearbyPharmacy
+    let now: FinnishTime
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -13,7 +14,8 @@ struct PharmacySign: View {
                 .minimumScaleFactor(0.5)
             PharmacyDetails(
                 pharmacy: entry.pharmacy,
-                nameFont: .overpass(.bold, size: 24, relativeTo: .title2)
+                nameFont: .overpass(.bold, size: 24, relativeTo: .title2),
+                status: OpeningStatus(hours: entry.pharmacy.hours, now: now, openColor: .white)
             )
         }
         .padding(.horizontal, 24)
@@ -35,6 +37,7 @@ struct PharmacyRow: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .title3) private var distanceWidth: CGFloat = 80
     let entry: NearbyPharmacy
+    let now: FinnishTime
 
     var body: some View {
         layout {
@@ -43,7 +46,8 @@ struct PharmacyRow: View {
                 .frame(width: textSize.isAccessibilitySize ? nil : distanceWidth, alignment: .leading)
             PharmacyDetails(
                 pharmacy: entry.pharmacy,
-                nameFont: .overpass(.semiBold, size: 20, relativeTo: .title3)
+                nameFont: .overpass(.semiBold, size: 20, relativeTo: .title3),
+                status: OpeningStatus(hours: entry.pharmacy.hours, now: now, openColor: .open)
             )
         }
         .padding(.vertical, 16)
@@ -65,6 +69,7 @@ struct PharmacyRow: View {
 private struct PharmacyDetails: View {
     let pharmacy: Pharmacy
     let nameFont: Font
+    let status: OpeningStatus
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -74,6 +79,7 @@ private struct PharmacyDetails: View {
             if let address = pharmacy.address {
                 Text(verbatim: addressText(address))
             }
+            status
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

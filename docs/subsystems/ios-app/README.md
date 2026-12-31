@@ -7,9 +7,9 @@ Up: [architecture](../../architecture.md) · Index: [content plan](../../content
 ## Purpose
 
 A native SwiftUI app for iPhone, on iOS 26 and later. It lists the 10 pharmacies nearest
-to the user, with the name, address and distance of each, by the same rules as the
-[web app](../web-app/README.md). It doesn't show opening hours, directions or phone
-numbers yet. The data comes from the published
+to the user, with the name, address, distance and opening status of each, by the same
+rules as the [web app](../web-app/README.md). It can also list only the open ones. It
+doesn't have links for directions or calls yet. The data comes from the published
 [pharmacy file](../pharmacy-data/README.md).
 
 The app can't be built on the Linux machine it is developed on, so a GitHub Actions
@@ -23,20 +23,22 @@ workflow builds and tests it. This page covers both.
 | @file ios/Phainder-Info.plist | The fonts, the reason for asking for the location, and light colours only. Xcode adds the rest |
 | @file ios/Package.swift | Only the rules and their tests, so that they can be tested without a Mac |
 | @file ios/Phainder/PhainderApp.swift | The app's entry point, with one window |
-| @file ios/Phainder/ContentView.swift | The screen: chooses between the list, a message and the loading text, and updates on return |
+| @file ios/Phainder/ContentView.swift | The screen: chooses between the list, a message and the loading text, keeps the time, and updates on return |
 | @file ios/Phainder/Loader.swift | Loads one thing and holds its state. The only place that catches and logs failures |
-| @file ios/Phainder/Sources.swift | The two functions that the screen loads from |
+| @file ios/Phainder/Sources.swift | The two functions that the screen loads from, and its clock |
 | @file ios/Phainder/LocationRequest.swift | Asks iOS for the permission and the location, once |
 | @file ios/Phainder/PharmacyDownload.swift | Fetches the pharmacy file |
 | @file ios/Phainder/Rules/PharmacyFile.swift | Reads the file, joins an address, and says if the data is old |
-| @file ios/Phainder/Rules/Nearest.swift | Sorts by distance and picks 10 |
+| @file ios/Phainder/Rules/Nearest.swift | Sorts by distance, picks the 10 nearest or the 10 nearest open ones, and counts unknown hours |
+| @file ios/Phainder/Rules/OpeningHours.swift | The week's hours, the time in Finland, and whether a pharmacy is open |
 | @file ios/Phainder/Rules/Distance.swift | Measures a distance and writes it as text |
-| @file ios/Phainder/PharmacyList.swift | The list: a sign for the first entry, rows for the rest |
+| @file ios/Phainder/PharmacyList.swift | The holiday notice, the filter and the list: a sign for the first entry, rows for the rest |
 | @file ios/Phainder/PharmacyEntry.swift | The sign and the row |
+| @file ios/Phainder/OpeningStatus.swift | The status line of an entry |
 | @file ios/Phainder/NoticeView.swift | The messages with their buttons, and the warnings above the list |
 | @file ios/Phainder/FooterView.swift | The date of the data and the OpenStreetMap link |
 | @file ios/Phainder/Theme.swift | The colours, and the Overpass font from `Fonts/` |
-| @file ios/Phainder/UITestScript.swift | Lets a UI test decide what the app loads. Only in debug builds |
+| @file ios/Phainder/UITestScript.swift | Lets a UI test decide what the app loads and what time it is. Only in debug builds |
 | @file .github/workflows/ios.yml | Lints, builds and tests the app, and keeps the screenshots |
 
 ## How it works
@@ -47,12 +49,36 @@ workflow builds and tests it. This page covers both.
    the pharmacy file.
 2. `LocationRequest` asks for the permission if the user hasn't answered yet, and then for
    one location. The file is fetched each time, and nothing is stored on the phone.
-3. When both are ready, `pickNearest` sorts the pharmacies and the screen shows 10. The
-   location is used only on the phone, and is never logged.
+3. When both are ready, `sortByDistance` sorts the pharmacies, and `PharmacyList` picks
+   the 10 to show. The location is used only on the phone, and is never logged.
 
 When the app comes back from the background, both load again, because the user may have
 moved or changed a setting. The old list stays until the new results are in. A result from
 an attempt that isn't the latest is dropped.
+
+### Opening status
+
+`openingState` compares today's times with the time in Finland, whatever the phone's time
+zone is. The closing time itself counts as closed. Each entry then says one of these:
+
+- open now or closed now, with today's hours
+- closed all day today
+- hours unknown, when the file has `null`. It is never shown as closed
+
+`ContentView` reads the clock when the minute changes, so the status changes while the
+app is open. It also reads it as soon as the user comes back, before the data has loaded
+again. The same time decides whether the data is old.
+
+A notice above the list says that hours on public holidays may differ, because the file
+doesn't have them.
+
+### The "open now" filter
+
+With the filter on, `pickNearestOpen` picks the 10 nearest open pharmacies, however far
+they are, and the first of them is the sign. A line says how many of the 10 nearest
+overall have unknown hours, unless there are none. If no pharmacy is known to be open, a
+text says so. The filter isn't remembered: it is off when the app starts, and after a
+message has replaced the list.
 
 ### When something fails
 
@@ -83,7 +109,8 @@ languages have the same keys.
   on Linux, in Docker. `CLAUDE.md` has the command. The other tests run only in the workflow.
 - **UI tests:** `Scenario.swift` starts the app with environment variables, and
   `UITestScript.swift` replaces the real sources with the outcomes they name, one per
-  attempt. `LocationPromptTests` uses the real location and permission prompt.
+  attempt. `UITEST_NOW` sets the time when the app starts, and the clock runs on from there.
+  `LocationPromptTests` uses the real location and permission prompt.
 - **Unit tests** run inside the app, so the scheme sets the same variables. Otherwise the
   app would ask for the location and fetch the file.
 

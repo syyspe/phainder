@@ -13,8 +13,8 @@ opening hours already simplified, and both apps read it.
 
 **Status:** the data job and the first version of the web app are built. The web
 app is published at <https://syyspe.github.io/phainder/>. The iOS app lists
-the nearest pharmacies, but not their opening hours yet. It isn't in the App Store; GitHub
-Actions builds and tests it.
+the nearest pharmacies and says which are open now, but has no links for directions or
+calls yet. It isn't in the App Store; GitHub Actions builds and tests it.
 
 ## Run the web app
 

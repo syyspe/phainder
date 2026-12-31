@@ -62,7 +62,7 @@ keep by hand.
 
 | Doc | Status | Covers |
 |---|---|---|
-| [ios-app](subsystems/ios-app/README.md) | Done | How the list, updates, failures and texts work, the Xcode project, the workflow that builds and tests the app, and how its screenshots are kept |
+| [ios-app](subsystems/ios-app/README.md) | Done | How the list, opening status, filter, updates, failures and texts work, the Xcode project, the workflow that builds and tests the app, and how its screenshots are kept |
 | [pharmacy-data](subsystems/pharmacy-data/README.md) | Done | The format of the pharmacy file, how the job makes it, and how it and the web app are published |
 | [web-app](subsystems/web-app/README.md) | Done | How the list, opening status, filter, failures and languages work |
 

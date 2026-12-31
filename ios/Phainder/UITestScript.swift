@@ -6,6 +6,7 @@ import CoreLocation
 ///
 /// - `UITEST_LOCATIONS`: `refused`, `notFound`, `60.17 24.94` or `approximate 60.17 24.94`
 /// - `UITEST_FILES`: `failed`, or `ok` for the file in `UITEST_FILE_JSON`
+/// - `UITEST_NOW`: the time when the app starts, in seconds since 1970. It then runs as usual.
 @MainActor
 func uiTestSources(environment: [String: String]) -> Sources {
     var sources = Sources()
@@ -17,6 +18,10 @@ func uiTestSources(environment: [String: String]) -> Sources {
         let script = Script(outcomes)
         let json = environment["UITEST_FILE_JSON"] ?? ""
         sources.file = { try await file(from: script.next(), json: json) }
+    }
+    if let start = environment["UITEST_NOW"] {
+        let offset = Double(start)! - Date.now.timeIntervalSince1970
+        sources.clock = { .now.addingTimeInterval(offset) }
     }
     return sources
 }
