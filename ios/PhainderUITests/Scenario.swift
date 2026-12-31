@@ -14,6 +14,8 @@ struct Scenario {
     var now: Date?
     /// The hours as JSON, by the pharmacy's number. The others have unknown hours.
     var hours: [Int: String] = [:]
+    /// The phone numbers, by the pharmacy's number. The others have none.
+    var phones: [Int: String] = [:]
     var arguments: [String] = []
 
     @MainActor
@@ -43,22 +45,27 @@ struct Scenario {
         hours[number] ?? "null"
     }
 
+    private func phoneJSON(_ number: Int) -> String {
+        phones[number].map { "\"\($0)\"" } ?? "null"
+    }
+
     /// Eleven pharmacies north of the usual location, the nearest one 350 m away.
     private var json: String {
         let time = fetchedAt.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
         let farther = (3...11).map { number in
             """
             {"id":"node/\(number)","lat":\(60.17 + Double(number) / 100),"lon":24.94,"name":"Apteekki \(number)",
-             "address":{"street":"Esimerkkikatu \(number)","city":"Helsinki"},"hours":\(hoursJSON(number))}
+             "address":{"street":"Esimerkkikatu \(number)","city":"Helsinki"},
+             "phone":\(phoneJSON(number)),"hours":\(hoursJSON(number))}
             """
         }
         return """
             {"fetchedAt":"\(time)","pharmacies":[
               \(farther.joined(separator: ",")),
-              {"id":"node/2","lat":60.1811,"lon":24.94,"hours":\(hoursJSON(2))},
+              {"id":"node/2","lat":60.1811,"lon":24.94,"phone":\(phoneJSON(2)),"hours":\(hoursJSON(2))},
               {"id":"node/1","lat":60.17315,"lon":24.94,"name":"Esimerkkiapteekki",
                "address":{"street":"Mannerheimintie 1","postcode":"00100","city":"Helsinki"},
-               "hours":\(hoursJSON(1))}
+               "phone":\(phoneJSON(1)),"hours":\(hoursJSON(1))}
             ]}
             """
     }

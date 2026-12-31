@@ -39,7 +39,7 @@ final class ListTests: XCTestCase {
     func testListFooter() {
         let app = Scenario(fetchedAt: Scenario.noon, now: Scenario.noon).launch()
         XCTAssertTrue(app.staticTexts["Esimerkkiapteekki"].waitForExistence(timeout: 10))
-        for _ in 1...3 {
+        for _ in 1...4 {
             app.swipeUp(velocity: .fast)
         }
         let link = app.descendants(matching: .any)["openStreetMap"].firstMatch

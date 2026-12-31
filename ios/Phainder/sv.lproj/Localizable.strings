@@ -6,6 +6,8 @@
 "closedToday" = "Stängt hela dagen i dag";
 "unknownHours" = "Öppettiderna är okända";
 "hoursToday %@" = "I dag %@";
+"directions" = "Vägbeskrivning";
+"call" = "Ring";
 "onlyOpen" = "Bara de som är öppna nu";
 "leftOut %lld" = "Utelämnade bland de 10 närmaste eftersom öppettiderna är okända: %lld";
 "noneOpen" = "Inget apotek med kända öppettider är öppet nu.";

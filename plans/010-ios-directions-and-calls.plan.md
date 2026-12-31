@@ -22,8 +22,8 @@ App, `ios/Phainder/`:
 - `Rules/Links.swift` — new: `directionsURL(to:)` and `callURL(for:)`
 - `Rules/PharmacyFile.swift` — `Pharmacy` gets `phone: String?`, after `address`
 - `PharmacyLinks.swift` — new: the two links of an entry
-- `PharmacyEntry.swift` — `PharmacyDetails` shows the links under the status, in a colour that the
-  sign and the row pass in
+- `PharmacyEntry.swift` — `PharmacyDetails` shows the links under the status, in the tint colour that
+  the sign and the row set
 - `{fi,sv,en}.lproj/Localizable.strings` — `directions` and `call`
 
 Around it:
@@ -53,9 +53,10 @@ In Ship: the docs under Docs below, and `brief/split-ios-app.md` is deleted.
 
 ### Screen
 
-- `PharmacyLinks(pharmacy:name:color:)` has one or two SwiftUI `Link`s. `name` is the `Text` that
+- `PharmacyLinks(pharmacy:name:)` has one or two SwiftUI `Link`s. `name` is the `Text` that
   `PharmacyDetails` already makes, so a pharmacy without a name is called "Pharmacy" here too.
-- Each link: Overpass semi-bold 16 pt, underlined, white on the sign and `Color.ink` in a row, at
+- Each link: Overpass semi-bold 16 pt, underlined, in the tint colour: white on the sign and `Color.ink` in a row (a colour
+  parameter would have given `PharmacyDetails` a fourth). It is at
   least 44 × 44 pt, left-aligned, with `contentShape(.rect)` so that the whole area can be tapped.
   The minimum width matters: "Ring" is narrower than 44 pt. No icons and no filled buttons: the
   sign stays the only bold element.

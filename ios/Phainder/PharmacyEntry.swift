@@ -21,6 +21,7 @@ struct PharmacySign: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 28)
         .foregroundStyle(.white)
+        .tint(.white)
         .background(Color.sign, in: .rect(cornerRadius: 12))
         .overlay {
             RoundedRectangle(cornerRadius: 6)
@@ -51,6 +52,7 @@ struct PharmacyRow: View {
             )
         }
         .padding(.vertical, 16)
+        .tint(.ink)
         .overlay(alignment: .bottom) {
             Color.ink.opacity(0.15).frame(height: 1)
         }
@@ -80,6 +82,7 @@ private struct PharmacyDetails: View {
                 Text(verbatim: addressText(address))
             }
             status
+            PharmacyLinks(pharmacy: pharmacy, name: name)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
